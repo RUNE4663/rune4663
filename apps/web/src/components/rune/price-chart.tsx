@@ -33,7 +33,7 @@ export function PriceChart({ id, fallback }: { id: number; fallback: React.React
     });
     const candles = c.addSeries(CandlestickSeries, { upColor: css("--pos"), downColor: css("--neg"), wickUpColor: css("--pos"), wickDownColor: css("--neg"), borderVisible: false, priceFormat: { type: "price", precision: 10, minMove: 1e-10 } });
     candles.setData(data.map((d) => ({ ...d, time: d.time as UTCTimestamp })));
-    const vol = c.addSeries(HistogramSeries, { priceScaleId: "", color: css("--accent") + "55", priceFormat: { type: "volume" } });
+    const vol = c.addSeries(HistogramSeries, { priceScaleId: "", color: css("--accent") + "55", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
     vol.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     vol.setData(data.map((d) => ({ time: d.time as UTCTimestamp, value: d.volume })));
     c.timeScale().fitContent();

@@ -27,7 +27,12 @@ export function Passport({ p }: { p: P }) {
         <div className="relative flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="font-mono text-[12px] text-[#b6a593]">Origin Passport · #{p.id}</p>
-            <h1 className="mt-2 break-words text-[28px] font-medium leading-[1.1] tracking-[-0.01em] md:text-[34px]">{p.runeName}</h1>
+            <h1 className="mt-2 break-words text-[28px] font-medium leading-[1.1] tracking-[-0.01em] md:text-[34px]">
+              {/* The etched name keeps its • spacers once the runestone is decoded; they double as line-break points. */}
+              {(p.etch?.matches && p.etch.runestoneName ? p.etch.runestoneName : p.runeName).split("•").map((part, i) => (
+                <span key={i}>{i > 0 ? <>•<wbr /></> : null}{part}</span>
+              ))}
+            </h1>
             <p className="mt-1 font-mono text-[14px] text-[#f7ab52]">${p.symbol}{p.runeId ? ` · Rune ID ${p.runeId}` : ""}</p>
           </div>
           <span className="grid size-16 shrink-0 place-items-center rounded-[14px] border border-[#f59b2f]/40 bg-[#f59b2f]/15 font-rune text-[36px] text-[#f7ab52]" aria-hidden>

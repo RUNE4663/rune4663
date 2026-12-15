@@ -9,7 +9,7 @@
  *   STEP=buy ID=1 ETH=0.0005      STEP=sell ID=1 PCT=10
  *   STEP=editions-config ID=1 BURN=1000 MAX=64      STEP=editions-mint ID=1
  *   STEP=claim ROUND=1
- *   STEP=attest ID=1 REVEAL=<reveal txid> [RESERVE=<base units still held>]   operator attests the Signet reserve
+ *   STEP=attest ID=1 REVEAL=<reveal txid> [RESERVE=<base units still held> OUTPOINT=<txid:vout holding them>]   operator attests the Signet reserve
  *   STEP=return ID=1 AMOUNT=<base units> BTC=tb1…   creator asks to take mirror units back to Bitcoin
  *   STEP=fulfil RID=1 BTCTX=<Signet transfer txid>   operator burns the units once the Runes landed on Signet
  */
@@ -106,9 +106,11 @@ if (step === "fund") {
   const id = BigInt(env("ID"));
   const reveal = env("REVEAL");
   const esplora = process.env.SIGNET_API_URL ?? "https://mempool.space/signet/api";
-  const tx = (await (await fetch(`${esplora}/tx/${reveal}`)).json()) as { status: { confirmed: boolean; block_height?: number } };
-  const outspend = (await (await fetch(`${esplora}/tx/${reveal}/outspend/1`)).json()) as { spent: boolean };
-  if (!tx.status.confirmed || outspend.spent) throw new Error("reveal not confirmed, or the premine output was spent");
+  // The Runes sit in the reveal's output 1 until a transfer moves the rest on; OUTPOINT names the current holder output.
+  const [holdTx, holdVout] = (process.env.OUTPOINT ?? `${reveal}:1`).split(":");
+  const tx = (await (await fetch(`${esplora}/tx/${holdTx}`)).json()) as { status: { confirmed: boolean; block_height?: number } };
+  const outspend = (await (await fetch(`${esplora}/tx/${holdTx}/outspend/${holdVout}`)).json()) as { spent: boolean };
+  if (!tx.status.confirmed || outspend.spent) throw new Error("holder output not confirmed, or already spent");
   const tip = Number(await (await fetch(`${esplora}/blocks/tip/height`)).text());
   const a = (await registry.getFunction("artifact")(id)) as unknown as { supply: bigint; divisibility: bigint; token: string };
   const reserve = process.env.RESERVE ? BigInt(process.env.RESERVE) : BigInt(a.supply) * 10n ** BigInt(a.divisibility);
