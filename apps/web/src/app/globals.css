@@ -2,41 +2,40 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Light is the artwork's daylight sky, dark is its night sky: every section sits on that one color. */
 :root {
-  --bg: #f7efe3;
-  --surface: #fffaf3;
-  --raised: #f0e4d2;
-  --line: rgb(42 26 12 / 0.1);
-  --line-strong: rgb(42 26 12 / 0.18);
-  --fg: #23160b;
-  --fg-2: #5c4633;
-  --fg-3: #7a624c;
-  --accent: #ec8a24;
-  --accent-ink: #9c4c08;
-  --on-accent: #1e1207;
-  --band: #ef9a3e;
-  --pos: #15803d;
-  --neg: #c2410c;
-  --shadow: 0 8px 24px rgb(42 26 12 / 0.08);
+  --bg: #ec6e15;
+  --surface: #fadcbc;
+  --raised: #f4caa0;
+  --line: rgb(70 24 0 / 0.16);
+  --line-strong: rgb(70 24 0 / 0.3);
+  --fg: #1a0b02;
+  --fg-2: #3a1a06;
+  --fg-3: #43200a;
+  --accent: #1f0e04;
+  --accent-ink: #521400;
+  --on-accent: #ffe4c2;
+  --pos: #0f5f2c;
+  --neg: #9b1c0c;
+  --shadow: 0 10px 30px rgb(90 30 0 / 0.18);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #120d0a;
-  --surface: #1a1410;
-  --raised: #261d16;
-  --line: rgb(241 231 218 / 0.08);
-  --line-strong: rgb(241 231 218 / 0.16);
+  --bg: #14131a;
+  --surface: #1c1a22;
+  --raised: #27242d;
+  --line: rgb(255 228 200 / 0.08);
+  --line-strong: rgb(255 228 200 / 0.16);
   --fg: #f2e8db;
-  --fg-2: #b6a593;
-  --fg-3: #93816e;
+  --fg-2: #b9ab9c;
+  --fg-3: #968a7e;
   --accent: #f59b2f;
   --accent-ink: #f7ab52;
   --on-accent: #1e1207;
-  --band: #1f1610;
   --pos: #4cc38a;
   --neg: #f0714a;
-  --shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.4);
   color-scheme: dark;
 }
 
@@ -52,7 +51,6 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-on-accent: var(--on-accent);
-  --color-band: var(--band);
   --color-pos: var(--pos);
   --color-neg: var(--neg);
   --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
@@ -82,6 +80,46 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Near full-bleed content width, shared by the header and every section. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 2200px;
+  padding-inline: 1.25rem;
+  @variant md {
+    padding-inline: 2rem;
+  }
+  @variant xl {
+    padding-inline: 2.75rem;
+  }
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  [role="tab"],
+  a[href],
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="file"],
+  label:has(> input[type="checkbox"], > input[type="radio"], > input[type="file"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Theme switch: the whole page crossfades, so day and night artwork dissolve into each other. */
+:root[data-theme-switch]::view-transition-old(root),
+:root[data-theme-switch]::view-transition-new(root) {
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .tnum {

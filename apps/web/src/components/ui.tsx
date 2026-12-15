@@ -81,5 +81,5 @@ export function FirstOne({ title, children, href, cta }: { title: string; childr
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-[1440px] px-5 pb-24 pt-8 md:px-8 md:pt-10">{children}</main>;
+  return <main className="wrap pb-24 pt-8 md:pt-10">{children}</main>;
 }

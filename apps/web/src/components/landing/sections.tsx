@@ -49,7 +49,7 @@ const STEPS = [
 
 export function LaunchSection() {
   return (
-    <section id="launch" className="mx-auto max-w-[1440px] px-5 py-20 md:px-8 md:py-28">
+    <section id="launch" className="wrap py-20 md:py-28">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
         <div>
           <p className="font-mono text-[13px] text-accent-ink">Launch a Rune</p>
@@ -91,8 +91,8 @@ const CHARTER = [
 
 export function ProtocolSection() {
   return (
-    <section id="protocol" className="border-y border-line bg-band/35 dark:bg-band">
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-8 md:py-28">
+    <section id="protocol" className="border-y border-line">
+      <div className="wrap py-20 md:py-28">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
           <div>
             <p className="font-mono text-[13px] text-accent-ink">Protocol</p>
@@ -141,7 +141,7 @@ const VERSIONS = [
 
 export function RoadmapSection() {
   return (
-    <section id="roadmap" className="mx-auto max-w-[1440px] px-5 py-20 md:px-8 md:py-28">
+    <section id="roadmap" className="wrap py-20 md:py-28">
       <p className="font-mono text-[13px] text-accent-ink">Roadmap</p>
       <h2 className="mt-3 max-w-[760px] text-[32px] font-medium leading-[1.1] tracking-[-0.02em] md:text-[44px]">Three versions, all live on {network.key === "testnet" ? "testnet" : "Robinhood Chain"}.</h2>
       <div className="mt-12 grid gap-4 lg:grid-cols-3">
@@ -176,23 +176,23 @@ const NAV = [
 export function CtaFooter() {
   const ca = process.env.NEXT_PUBLIC_TOKEN_CA;
   return (
-    <footer className="relative overflow-hidden bg-[#140e0a] text-[#f2e8db]">
-      <div className="mx-auto max-w-[1440px] px-5 pt-20 md:px-8 md:pt-28">
+    <footer className="relative overflow-hidden border-t border-line">
+      <div className="wrap pt-20 md:pt-28">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <p className="max-w-[560px] text-[24px] font-medium leading-[1.25] md:text-[32px]">Your Rune already exists on Bitcoin. Give it a market that can prove it.</p>
-          <Link href="/launch" className="group inline-flex h-12 items-center gap-2 rounded-[10px] bg-[#f59b2f] px-5 text-[15px] font-medium text-[#1e1207] transition-[transform,background-color] duration-150 hover:bg-[#f7ab52] active:scale-[0.97]">
+          <Link href="/launch" className="group inline-flex h-12 items-center gap-2 rounded-[10px] bg-accent px-5 text-[15px] font-medium text-on-accent transition-[transform,background-color] duration-150 hover:bg-accent/90 active:scale-[0.97]">
             Launch a Rune <ArrowRight size={18} strokeWidth={1.5} className="transition-transform duration-150 group-hover:translate-x-0.5" />
           </Link>
         </div>
-        <p aria-hidden className="mt-16 select-none whitespace-nowrap text-center text-[18vw] font-semibold leading-[0.78] tracking-[-0.05em] text-[#f59b2f] md:text-[19vw]">RUNE4663</p>
+        <p aria-hidden className="mt-16 select-none whitespace-nowrap text-center text-[18vw] font-semibold leading-[0.78] tracking-[-0.05em] text-accent-ink md:text-[19vw]">RUNE4663</p>
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto grid max-w-[1440px] gap-6 px-5 py-8 md:grid-cols-[1fr_auto] md:items-center md:px-8">
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-[#b6a593]">
-            {NAV.map(([l, h]) => <Link key={h} href={h} className="hover:text-[#f2e8db]">{l}</Link>)}
-            <a href="https://x.com/rune4663" target="_blank" rel="noreferrer" className="hover:text-[#f2e8db]">X</a>
+      <div className="border-t border-line">
+        <div className="wrap grid gap-6 py-8 md:grid-cols-[1fr_auto] md:items-center">
+          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-fg-2">
+            {NAV.map(([l, h]) => <Link key={h} href={h} className="transition-colors duration-150 hover:text-fg">{l}</Link>)}
+            <a href="https://x.com/rune4663" target="_blank" rel="noreferrer" className="transition-colors duration-150 hover:text-fg">X</a>
           </nav>
-          <p className="font-mono text-[12px] text-[#93816e]">
+          <p className="font-mono text-[12px] text-fg-3">
             {ca ? <>$RUNE4663 CA {ca}</> : <>$RUNE4663</>} · {network.chainName}
           </p>
         </div>
