@@ -62,7 +62,7 @@ export function TradeTerminal({ m }: { m: MarketView }) {
   }
 
   return (
-    <section className="rounded-[16px] border border-line bg-surface">
+    <section className="rounded-[16px] glass">
       <div className="grid grid-cols-2 gap-1 border-b border-line p-1.5" role="tablist">
         {(["buy", "sell"] as const).map((s) => (
           <button key={s} role="tab" aria-selected={side === s} onClick={() => { setSide(s); setAmount(""); }} className={`h-10 rounded-[10px] text-[15px] font-medium capitalize transition-colors duration-150 ${side === s ? (s === "buy" ? "bg-pos/15 text-pos" : "bg-neg/15 text-neg") : "text-fg-3 hover:text-fg"}`}>{s}</button>

@@ -22,7 +22,7 @@ const Ext = ({ href, children }: { href: string; children: React.ReactNode }) =>
 export function Passport({ p, proof }: { p: P; proof?: ReceiptProof | null }) {
   const reached = STATES.indexOf(p.state as State);
   return (
-    <article className="relative overflow-hidden rounded-[20px] border border-line-strong bg-surface">
+    <article className="relative overflow-hidden rounded-[20px] glass">
       <div className="relative bg-[#1a120c] px-6 pb-6 pt-5 text-[#f2e8db]">
         <div className="absolute inset-0 opacity-50" style={{ background: "radial-gradient(120% 80% at 100% 0%, rgb(236 138 36 / 0.45), transparent 60%)" }} aria-hidden />
         <div className="relative flex items-start justify-between gap-4">
@@ -92,7 +92,7 @@ export function Passport({ p, proof }: { p: P; proof?: ReceiptProof | null }) {
           ))}
         </ol>
         {proof ? (
-          <div className="mt-4 rounded-[10px] border border-line bg-bg/60 px-3 py-2.5 font-mono text-[12px] leading-[1.6]">
+          <div className="mt-4 rounded-[10px] glass px-3 py-2.5 font-mono text-[12px] leading-[1.6]">
             <p className="flex items-center gap-2 text-fg">
               {proof.allMatch && proof.headMatches !== false ? <Check size={14} strokeWidth={1.5} className="text-pos" /> : <X size={14} strokeWidth={1.5} className="text-neg" />}
               {proof.allMatch ? `Replayed ${proof.steps}/${proof.steps} receipts` : "Replay diverges from the indexed receipts"}

@@ -51,14 +51,14 @@ export default async function RunePage({ params }: { params: Promise<{ id: strin
         <div className="order-3 min-w-0 space-y-6 xl:order-2">
           {m ? (
             <>
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line md:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] glass md:grid-cols-4">
                 {[
                   ["Price", `${fmtPrice(spotPriceWei(BigInt(m.ethReserve), BigInt(m.tokenReserve), m.divisibility) / 1e18)} ETH`],
                   ["Market cap", `${fmtNum((spotPriceWei(BigInt(m.ethReserve), BigInt(m.tokenReserve), m.divisibility) / 1e18) * Number(formatEther(BigInt(m.supply) * 10n ** BigInt(18 - m.divisibility))), 4)} ETH`],
                   ["Liquidity", `${fmtEth(m.realEth)} ETH`],
                   ["Volume", BigInt(m.volumeEth) > 0n ? `${fmtEth(m.volumeEth)} ETH` : `${m.feeBps / 100}% fee`],
                 ].map(([k, v]) => (
-                  <div key={k} className="bg-surface px-5 py-4"><dt className="text-[13px] text-fg-3">{k}</dt><dd className="mt-1 font-mono text-[18px] tnum">{v}</dd></div>
+                  <div key={k} className="bg-bg/25 px-5 py-4"><dt className="text-[13px] text-fg-3">{k}</dt><dd className="mt-1 font-mono text-[18px] tnum">{v}</dd></div>
                 ))}
               </dl>
               <PriceChart id={id} fallback={curve} />
@@ -66,7 +66,7 @@ export default async function RunePage({ params }: { params: Promise<{ id: strin
                 {trades.length ? (
                   <div className="-mx-5 -my-5 max-h-[520px] overflow-auto">
                     <table className="w-full min-w-[560px] text-[13px]">
-                      <thead className="sticky top-0 bg-surface"><tr className="border-b border-line font-mono text-[12px] text-fg-3"><th className="px-5 py-2.5 text-left font-normal">Side</th><th className="px-3 text-right font-normal">ETH</th><th className="px-3 text-right font-normal">{m.symbol}</th><th className="px-3 text-left font-normal">Wallet</th><th className="px-5 text-right font-normal">Tx</th></tr></thead>
+                      <thead className="glass-bar sticky top-0"><tr className="border-b border-line font-mono text-[12px] text-fg-3"><th className="px-5 py-2.5 text-left font-normal">Side</th><th className="px-3 text-right font-normal">ETH</th><th className="px-3 text-right font-normal">{m.symbol}</th><th className="px-3 text-left font-normal">Wallet</th><th className="px-5 text-right font-normal">Tx</th></tr></thead>
                       <tbody className="divide-y divide-line font-mono tnum">
                         {trades.map((t) => (
                           <tr key={t.id}>

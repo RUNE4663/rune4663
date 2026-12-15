@@ -42,7 +42,7 @@ export function PriceChart({ id, fallback }: { id: number; fallback: React.React
   }, [data]);
 
   return (
-    <div className="rounded-[16px] border border-line bg-surface">
+    <div className="rounded-[16px] glass">
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
         <h2 className="text-[15px] font-medium">Price · ETH</h2>
         <div className="flex gap-1" role="tablist" aria-label="Interval">

@@ -20,7 +20,7 @@ const spaced = (name: string) => name.replace(/[^A-Z]/g, "");
 
 function Step({ n, title, hint, done, active, children }: { n: number; title: string; hint?: string; done: boolean; active: boolean; children: React.ReactNode }) {
   return (
-    <li className={`rounded-[16px] border bg-surface transition-colors duration-150 ${active ? "border-accent/50" : "border-line"}`}>
+    <li className={`rounded-[16px] glass transition-colors duration-150 ${active ? "border-accent/50!" : ""}`}>
       <div className="flex items-center gap-3 px-5 py-4">
         <span className={`grid size-7 place-items-center rounded-full font-mono text-[12px] ${done ? "bg-pos/15 text-pos" : active ? "bg-accent text-on-accent" : "bg-raised text-fg-3"}`}>{done ? <Check size={14} strokeWidth={2} /> : n}</span>
         <div className="min-w-0">

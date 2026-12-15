@@ -26,7 +26,7 @@ export default async function EditionsPage() {
           {editions.length ? (
             <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-4">
               {editions.map((e) => (
-                <li key={e.tokenId} className="overflow-hidden rounded-[16px] border border-line bg-surface">
+                <li key={e.tokenId} className="overflow-hidden rounded-[16px] glass">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/api/v1/editions/${e.tokenId}/image`} alt={`${names.get(e.artifactId)} edition ${e.serial}`} className="aspect-square w-full bg-[#120d0a]" loading="lazy" />
                   <div className="p-3">
@@ -38,7 +38,7 @@ export default async function EditionsPage() {
               ))}
             </ul>
           ) : (
-            <div className="grid gap-4 rounded-[16px] border border-line bg-surface p-6 md:grid-cols-[220px_1fr] md:items-center">
+            <div className="grid gap-4 rounded-[16px] glass p-6 md:grid-cols-[220px_1fr] md:items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/api/v1/editions/preview/image" alt="Edition preview" className="aspect-square w-full rounded-[12px] bg-[#120d0a]" />
               <div>

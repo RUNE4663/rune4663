@@ -30,7 +30,7 @@ export function CurveSim({ virtualEth, compact = false }: { virtualEth: number; 
   const nowPrice = spot(eth);
 
   return (
-    <div className={compact ? "" : "heat rounded-[18px] border border-line bg-surface p-5 md:p-6"}>
+    <div className={compact ? "" : "heat rounded-[18px] glass p-5 md:p-6"}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className={compact ? "font-mono text-[12px] text-fg-3" : "text-[15px] font-medium"}>{compact ? "quoteBuy" : "Curve simulator"}</p>
         <p className="font-mono text-[12px] text-fg-3">{virtualEth} ETH virtual reserve</p>

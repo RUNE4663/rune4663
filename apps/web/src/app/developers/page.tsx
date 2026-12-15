@@ -29,7 +29,7 @@ export default function Developers() {
         No keys. JSON with a data envelope and an updated_at stamp. Cached a few seconds at the edge, so poll politely.
       </PageHead>
       <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
+        <div className="overflow-hidden rounded-[16px] glass">
           <ul className="divide-y divide-line">
             {ENDPOINTS.map(([m, p, d]) => (
               <li key={p} className="grid gap-1 px-5 py-3.5 md:grid-cols-[48px_minmax(0,1.2fr)_1fr] md:items-center md:gap-4">

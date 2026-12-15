@@ -24,7 +24,7 @@ const NETWORKS = [
   { key: "mainnet", label: "Mainnet", url: "https://rune4663.com" },
 ] as const;
 
-const glass = "border border-line bg-surface/70 backdrop-blur-xl";
+const glass = "glass";
 
 function XLogo() {
   return (
@@ -75,7 +75,7 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${scrolled || open ? "bg-bg/80 shadow-[0_1px_0_var(--line)] backdrop-blur-md" : ""}`}>
+    <header className={`sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${scrolled || open ? "glass-bar" : ""}`}>
       <div className="wrap grid h-[72px] grid-cols-[1fr_auto] items-center gap-4 xl:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="justify-self-start rounded-[8px]" aria-label="RUNE4663 home">
           <Image src="/brand/wordmark.png" alt="RUNE4663" width={669} height={160} priority className="h-8 w-auto drop-shadow-[0_1px_1px_rgb(70_24_0/0.45)] md:h-10 dark:drop-shadow-none" />

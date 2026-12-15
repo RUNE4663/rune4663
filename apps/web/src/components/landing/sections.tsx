@@ -50,7 +50,7 @@ export function ProofStrip({ stats }: { stats: Stats }) {
       {items.map((s) => {
         const ext = s.href.startsWith("http");
         return (
-          <a key={s.k} href={s.href} target={ext ? "_blank" : undefined} rel={ext ? "noreferrer" : undefined} className="heat lift group block rounded-[18px] border border-line bg-surface/75 p-4 backdrop-blur-xl md:p-5">
+          <a key={s.k} href={s.href} target={ext ? "_blank" : undefined} rel={ext ? "noreferrer" : undefined} className="heat lift group block rounded-[18px] glass p-4 md:p-5">
             <dd className="flex items-center gap-2.5 text-accent-ink">
               <s.icon size={20} strokeWidth={1.75} aria-hidden />
               <span className="text-[26px] font-semibold leading-none tracking-[-0.03em] tnum md:text-[34px]">{s.v}</span>
@@ -94,7 +94,7 @@ export function TopRunes({ markets }: { markets: MarketView[] }) {
               const c = card(m);
               return (
                 <li key={m.artifactId}>
-                  <Link href={`/runes/${m.artifactId}`} className="heat lift group flex gap-4 rounded-[20px] border border-line bg-surface p-4">
+                  <Link href={`/runes/${m.artifactId}`} className="heat lift group flex gap-4 rounded-[20px] glass p-4">
                     <div className="relative size-[104px] shrink-0 overflow-hidden rounded-[14px]">
                       <RuneAvatar name={m.runeName} className="size-full transition-transform duration-500 ease-out group-hover:scale-[1.06]" />
                       <span className="absolute inset-x-1.5 bottom-1.5 rounded-full bg-black/55 py-0.5 text-center font-mono text-[10px] text-[#ffd9a0] backdrop-blur">{m.native ? "Native" : "Mirror"}</span>
@@ -137,7 +137,7 @@ export function TopRunes({ markets }: { markets: MarketView[] }) {
           </div>
         </>
       ) : (
-        <div className="heat mt-8 rounded-[20px] border border-dashed border-line-strong bg-surface/60 p-10 text-center">
+        <div className="heat mt-8 rounded-[20px] glass border-dashed p-10 text-center">
           <p className="t-h3">The first market opens with your etching</p>
           <p className="mx-auto mt-3 max-w-[460px] text-[15px] text-fg-2">Etch on Bitcoin, anchor the reveal txid, and the curve opens the moment the runestone verifies.</p>
           <Link href="/launch" className="btn btn-primary mt-6">Launch a Rune</Link>
@@ -158,7 +158,7 @@ export function HappeningNow({ trades, steps }: { trades: Trade[]; steps: Step[]
   return (
     <section id="activity" className="wrap pb-20 md:pb-24">
       <Head kicker="Live on RUNE4663" title="Happening now" aside={<p className="max-w-[340px] text-[13px] leading-[1.5] text-fg-3">Every line is a transaction on Robinhood Chain. Click one to check it on the explorer.</p>} />
-      <ul className="mt-8 overflow-hidden rounded-[20px] border border-line bg-surface">
+      <ul className="mt-8 overflow-hidden rounded-[20px] glass">
         {rows.map((r) => (
           <li key={r.key} className="border-b border-line last:border-0">
             <a href={explorerTx(r.tx)} target="_blank" rel="noreferrer" className="heat group grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-raised/60 md:grid-cols-[32px_minmax(0,1fr)_90px_110px] md:px-5">
@@ -224,12 +224,12 @@ export function HowItWorks({ sample }: { sample: MarketView | null }) {
             <a href="#contracts" className="group inline-flex items-center gap-1.5 text-accent-ink">Check the contracts <ArrowRight size={15} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" /></a>
           </div>
         </div>
-        <div className="heat overflow-hidden rounded-[22px] border border-line bg-surface">
+        <div className="heat overflow-hidden rounded-[22px] glass">
           <Row
             n="01"
             title="Etch it on Bitcoin"
             art={
-              <div className="rotate-[-1.5deg] rounded-[16px] border border-line bg-bg/60 p-4 shadow-[var(--shadow)] transition-transform duration-300 hover:rotate-0">
+              <div className="rotate-[-1.5deg] rounded-[16px] glass p-4 transition-transform duration-300 hover:rotate-0">
                 <div className="flex items-center gap-2 text-[13px] font-semibold"><span className="grid size-6 place-items-center rounded-full bg-accent text-on-accent"><Bitcoin size={14} strokeWidth={2} aria-hidden /></span> Runestone · {network.bitcoinNetwork === "signet" ? "Signet" : "Bitcoin"}</div>
                 <dl className="mt-4 space-y-2 font-mono text-[12px]">
                   {[["Rune", name], ["Symbol", sample?.symbol ?? "ᚱ"], ["Divisibility", String(sample?.divisibility ?? 1)], ["Supply", sample ? fmtNum(Number(formatUnits(BigInt(sample.supply), sample.divisibility))) : "4,663,000"]].map(([k, v]) => (
@@ -246,7 +246,7 @@ export function HowItWorks({ sample }: { sample: MarketView | null }) {
             n="02"
             title="Anchor and verify"
             art={
-              <div className="rounded-[16px] border border-line bg-bg/60 p-4 font-mono text-[12px] shadow-[var(--shadow)]">
+              <div className="rounded-[16px] glass p-4 font-mono text-[12px]">
                 <div className="flex justify-between gap-4"><span className="text-fg-3">anchored</span><span className="truncate">{name}</span></div>
                 <div className="mt-4 flex items-center justify-between"><span className="text-fg-3">confirmations</span><span>{network.bitcoinConfirmations} / {network.bitcoinConfirmations}</span></div>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full w-full rounded-full bg-gradient-to-r from-accent-ink to-accent" /></div>
@@ -269,7 +269,7 @@ export function HowItWorks({ sample }: { sample: MarketView | null }) {
 export function Journey() {
   return (
     <section id="lifecycle" className="wrap pb-20 md:pb-28">
-      <div className="heat rounded-[22px] border border-line bg-surface p-5 md:p-8">
+      <div className="heat rounded-[22px] glass p-5 md:p-8">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <p className="kicker">The journey</p>
           <p className="text-[13px] text-fg-3">After the etching, every step leaves a receipt anyone can replay.</p>
@@ -293,7 +293,7 @@ export function Charter() {
       <Head kicker="Market Charter" title="Fees you can read in the contract." />
       <dl className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {CHARTER.map((c) => (
-          <div key={c.k} className="heat lift rounded-[18px] border border-line bg-surface p-5">
+          <div key={c.k} className="heat lift rounded-[18px] glass p-5">
             <dt className="text-[13px] text-fg-3">{c.k}</dt>
             <dd className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-accent-ink tnum">{c.v}</dd>
             <dd className="mt-3 text-[14px] leading-[1.55] text-fg-2">{c.d}</dd>
@@ -322,7 +322,7 @@ export function Charter() {
 export function BringRune() {
   return (
     <section className="wrap pb-24 md:pb-32">
-      <div className="heat flex flex-wrap items-center justify-between gap-6 rounded-[22px] border border-line bg-surface/80 p-6 backdrop-blur md:p-8">
+      <div className="heat flex flex-wrap items-center justify-between gap-6 rounded-[22px] glass p-6 md:p-8">
         <div className="max-w-[620px]">
           <p className="kicker">Already etched a Rune?</p>
           <h2 className="mt-3 text-[24px] font-semibold tracking-[-0.02em]">Bring it to RUNE4663.</h2>

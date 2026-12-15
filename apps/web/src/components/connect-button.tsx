@@ -23,7 +23,7 @@ export function WalletButton({ size = "sm" }: { size?: "sm" | "lg" }) {
             </button>
           );
         return (
-          <button type="button" onClick={openAccountModal} className={`${h} inline-flex items-center gap-2 border border-line bg-surface/70 backdrop-blur-xl font-mono text-[13px] text-fg transition-colors duration-150 hover:bg-raised`}>
+          <button type="button" onClick={openAccountModal} className={`${h} inline-flex items-center gap-2 glass font-mono text-[13px] text-fg transition-colors duration-150 hover:bg-raised`}>
             <span className="size-2 rounded-full bg-pos" aria-hidden />
             {shortAddr(account.address)}
           </button>

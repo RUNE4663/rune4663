@@ -21,9 +21,12 @@ export function Hero({ children }: { children?: React.ReactNode }) {
 
   return (
     <section className="relative isolate -mt-[72px] overflow-hidden">
-      <ArtBackdrop priority />
-      <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-bg/50 to-transparent" aria-hidden />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-[58%] bg-gradient-to-t from-bg via-bg/75 to-transparent" aria-hidden />
+      {/* The artwork dissolves into the world texture instead of ending on a hard edge. */}
+      <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(#000_78%,transparent)]">
+        <ArtBackdrop priority />
+        <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-bg/50 to-transparent" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-[58%] bg-gradient-to-t from-bg via-bg/75 to-transparent" aria-hidden />
+      </div>
 
       <div className="wrap flex min-h-[100svh] flex-col pt-[72px]">
         <motion.div

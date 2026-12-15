@@ -20,7 +20,7 @@ export default async function Markets() {
       <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div>
           {markets.length ? (
-            <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
+            <div className="overflow-hidden rounded-[16px] glass">
               <div className="hidden grid-cols-[minmax(0,1.6fr)_140px_1fr_1fr_90px_90px] gap-4 border-b border-line px-5 py-3 font-mono text-[12px] text-fg-3 md:grid">
                 <span>Rune</span><span>State</span><span className="text-right">Price ETH</span><span className="text-right">Volume ETH</span><span className="text-right">Holders</span><span className="text-right">Trades</span>
               </div>

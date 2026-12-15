@@ -6,11 +6,13 @@ type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: 
 const CLICKABLE = "a[href], button:not(:disabled), [role='button'], [role='tab'], summary, label:has(> input)";
 
 /**
- * Site-wide feel: cards warm up under the cursor (.heat reads --mx/--my) and every click
- * throws a few sparks in the theme's ember colors. One canvas, idle unless sparks are alive.
+ * Site-wide feel: the cracked-lava world behind every page, whose seams heat up around the cursor,
+ * cards that warm up under the cursor (.heat reads --mx/--my), and sparks in the theme's ember
+ * colors on every click. One canvas, idle unless sparks are alive.
  */
 export function Interactions() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const lamp = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -34,6 +36,10 @@ export function Interactions() {
       moveRaf = requestAnimationFrame(() => {
         moveRaf = 0;
         const ev = pending;
+        if (ev && ev.pointerType === "mouse" && lamp.current) {
+          lamp.current.style.transform = `translate3d(${ev.clientX}px, ${ev.clientY}px, 0)`;
+          lamp.current.style.opacity = "1";
+        }
         const el = ev && (ev.target as Element | null)?.closest?.(".heat");
         if (!ev || !(el instanceof HTMLElement)) return;
         const r = el.getBoundingClientRect();
@@ -86,5 +92,14 @@ export function Interactions() {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[70] size-full" />;
+  return (
+    <>
+      <div className="world" aria-hidden>
+        <div className="world-veins">
+          <div ref={lamp} className="world-lamp" />
+        </div>
+      </div>
+      <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[70] size-full" />
+    </>
+  );
 }

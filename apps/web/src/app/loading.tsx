@@ -22,8 +22,8 @@ export default function Loading() {
           <div className="mt-5 h-4 w-[min(520px,90%)] rounded-full bg-surface/50" />
         </header>
         <div className="grid gap-4 pt-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="h-[320px] rounded-[18px] border border-line bg-surface/60" />
-          <div className="h-[320px] rounded-[18px] border border-line bg-surface/40" />
+          <div className="h-[320px] rounded-[18px] glass" />
+          <div className="h-[320px] rounded-[18px] glass" />
         </div>
       </div>
     </main>

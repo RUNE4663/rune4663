@@ -2,16 +2,11 @@ import * as THREE from "three";
 
 export type V2 = [number, number];
 
-// Traced from the RUNE4663 logo: an irregular hexagonal stone with a chamfered rim and a carved Raido (R).
+// The splash stones' outline: an irregular hexagonal stone with a chamfered rim, after the RUNE4663 logo.
 export const FACE: V2[] = [[0.04, 1.5], [1.1, 0.84], [1.0, -0.8], [-0.04, -1.5], [-1.1, -0.72], [-1.02, 0.94]];
-export const fit = (p: V2[]): V2[] => p.map(([x, y]) => [x * 0.85 + 0.01, y * 0.85 - 0.03]);
-export const RUNE = fit([[-0.62, -1.05], [-0.42, -1.05], [-0.42, -0.3], [0.16, -1.05], [0.413, -1.05], [-0.358, -0.053], [0.6, 0.06], [-0.62, 1.12]]);
-export const ISLAND = fit([[-0.42, 0.141], [0.127, 0.206], [-0.42, 0.681]]);
 
 export const Z = 0.38; // half thickness at the face
 export const RIM = 0.2; // chamfer width and depth
-export const GROOVE = 0.1; // carving depth
-export const WALL = 0.035; // groove walls lean in by this much
 
 export const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;

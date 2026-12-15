@@ -25,7 +25,7 @@ export function ThemeToggle() {
       type="button"
       onClick={flip}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      className="group grid size-10 place-items-center rounded-full border border-line bg-surface/70 text-fg-2 backdrop-blur-xl transition-[color,transform,background-color] duration-150 hover:-translate-y-px hover:bg-surface hover:text-fg active:scale-[0.96]"
+      className="group grid size-10 place-items-center rounded-full glass text-fg-2 transition-[color,transform,background-color] duration-150 hover:-translate-y-px hover:bg-surface hover:text-fg active:scale-[0.96]"
     >
       <span className="transition-transform duration-500 ease-out group-hover:rotate-[24deg]">
         {dark ? <Sun size={17} strokeWidth={1.5} /> : <Moon size={17} strokeWidth={1.5} />}

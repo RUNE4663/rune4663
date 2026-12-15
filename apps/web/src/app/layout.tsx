@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript + splashScript }} />
       </head>
-      <body className="min-h-dvh bg-bg text-fg">
+      <body className="min-h-dvh text-fg">
         <Providers>
           <SiteHeader />
           {children}

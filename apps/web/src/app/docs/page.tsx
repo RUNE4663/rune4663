@@ -43,12 +43,12 @@ function Sec({ id, kicker, title, children }: { id: string; kicker: string; titl
 }
 
 function Code({ children }: { children: string }) {
-  return <pre className="heat overflow-x-auto rounded-[14px] border border-line bg-surface p-4 font-mono text-[12.5px] leading-[1.75] text-fg-2">{children}</pre>;
+  return <pre className="heat overflow-x-auto rounded-[14px] glass p-4 font-mono text-[12.5px] leading-[1.75] text-fg-2">{children}</pre>;
 }
 
 function Facts({ rows }: { rows: [string, string][] }) {
   return (
-    <dl className="heat grid overflow-hidden rounded-[16px] border border-line bg-surface sm:grid-cols-2">
+    <dl className="heat grid overflow-hidden rounded-[16px] glass sm:grid-cols-2">
       {rows.map(([k, v]) => (
         <div key={k} className="border-b border-line px-5 py-4 last:border-0 sm:[&:nth-last-child(2)]:border-0 sm:odd:border-r">
           <dt className="text-[13px] text-fg-3">{k}</dt>
@@ -97,7 +97,7 @@ export default function Docs() {
                 ["Anchor", `Pin the reveal txid to the Draft. The tracker decodes the runestone and waits for ${n} ${n === 1 ? "confirmation" : "confirmations"}.`],
                 ["Open", "Pick the Market Charter and launch. The mirror clones in and the curve takes its first ETH."],
               ].map(([k, v], i) => (
-                <li key={k} className="heat flex gap-4 rounded-[16px] border border-line bg-surface p-4">
+                <li key={k} className="heat flex gap-4 rounded-[16px] glass p-4">
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-mono text-[13px] text-on-accent">0{i + 1}</span>
                   <span><strong>{k}.</strong> {v}</span>
                 </li>
@@ -108,7 +108,7 @@ export default function Docs() {
 
           <Sec id="lifecycle" kicker="Artifact states" title="Six states, each carved with its rune.">
             <p>An artifact only moves forward. Every move writes a receipt that chains to the one before it, so the whole history can be replayed from the registry alone.</p>
-            <ul className="heat divide-y divide-line overflow-hidden rounded-[16px] border border-line bg-surface">
+            <ul className="heat divide-y divide-line overflow-hidden rounded-[16px] glass">
               {STATES.map((s) => (
                 <li key={s} className="grid grid-cols-[44px_1fr] gap-3 px-5 py-4 md:grid-cols-[44px_140px_1fr]">
                   <span className="font-rune text-[26px] leading-none text-accent-ink">{STATE_RUNE[s].glyph}</span>
@@ -192,7 +192,7 @@ export default function Docs() {
           <Sec id="roadmap" kicker="Roadmap" title="Three versions, each named in runes.">
             <ol className="grid gap-4 md:grid-cols-3">
               {ROADMAP.map((r) => (
-                <li key={r.v} className="heat lift rounded-[18px] border border-line bg-surface p-5">
+                <li key={r.v} className="heat lift rounded-[18px] glass p-5">
                   <p className="font-mono text-[12px] text-fg-3">{r.v}</p>
                   <p className="mt-2 break-all font-rune text-[17px] leading-[1.3] text-accent-ink">{r.rune}</p>
                   <p className="mt-2 text-[17px] font-semibold tracking-[-0.02em] text-fg">{r.name}</p>
@@ -208,7 +208,7 @@ export default function Docs() {
           <Sec id="faq" kicker="FAQ" title="Quick answers.">
             <div className="space-y-2">
               {FAQ.map(([q, a]) => (
-                <details key={q} className="heat group rounded-[16px] border border-line bg-surface px-5 py-4 open:pb-5">
+                <details key={q} className="heat group rounded-[16px] glass px-5 py-4 open:pb-5">
                   <summary className="flex list-none items-center justify-between gap-4 font-medium text-fg [&::-webkit-details-marker]:hidden">
                     {q}
                     <span className="font-rune text-[18px] text-accent-ink transition-transform duration-200 group-open:rotate-90" aria-hidden>ᚾ</span>
@@ -220,7 +220,7 @@ export default function Docs() {
           </Sec>
         </article>
         <aside className="hidden xl:block">
-          <div className="heat sticky top-24 rounded-[18px] border border-line bg-surface p-5">
+          <div className="heat sticky top-24 rounded-[18px] glass p-5">
             <p className="kicker">At a glance</p>
             <dl className="mt-4 space-y-3 font-mono text-[12.5px]">
               {[["Platform fee", "0%"], ["Creator fee cap", "1%"], ["Dev buy cap", "10%"], ["Anti-snipe max", "600 s"], ["Return timeout", "3 days"], ["Confirmations", String(n)], ["Chain ID", String(network.chainId)]].map(([k, v]) => (

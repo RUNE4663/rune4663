@@ -2,24 +2,41 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { FACE, GROOVE, ISLAND, RIM, RUNE, WALL, Z, cap, chip, dotTexture, inset, loft, stoneTextures, type V2 } from "@/components/fx/stone-geo";
+import { dotTexture } from "@/components/fx/stone-geo";
 
-/** Soft light spilling out of the carving, drawn once and blended additively over the face. */
-function haloTexture(size = 512, span = 2.8) {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const g = c.getContext("2d")!;
-  const tx = (p: V2[]) => p.map(([x, y]) => [((x / span) + 0.5) * size, (0.5 - y / span) * size] as const);
-  g.filter = `blur(${size * 0.035}px)`;
-  g.fillStyle = "#ffb04a";
-  g.beginPath();
-  for (const poly of [tx(RUNE), tx(ISLAND)]) poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.fill("evenodd");
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
+// The official logo artwork is the stone's face, so at rest it is the logo pixel for pixel.
+const FACE_SRC = "/brand/rune-stone.webp";
+const ASPECT = 568 / 720;
+const FOV = 30, DIST = 8.4;
+// Same share of the box as the poster <img> (h-[76%]), so the handover from poster to 3D is invisible.
+const H = 0.76 * 2 * DIST * Math.tan(((FOV / 2) * Math.PI) / 180);
+const LAYERS = 12, DEPTH = 0.34;
+
+// Painted colors pass through untouched; light from the cursor rakes across the painted cracks,
+// and the carved R (the brightest pixels) breathes and flares.
+const faceShader = {
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D map;
+    uniform vec2 texel;
+    uniform vec3 light;
+    uniform float glow;
+    varying vec2 vUv;
+    float lum(vec2 uv) { return dot(texture2D(map, uv).rgb, vec3(0.299, 0.587, 0.114)); }
+    void main() {
+      vec4 c = texture2D(map, vUv);
+      if (c.a < 0.01) discard;
+      vec3 n = normalize(vec3(
+        (lum(vUv - vec2(texel.x, 0.0)) - lum(vUv + vec2(texel.x, 0.0))) * 2.4,
+        (lum(vUv - vec2(0.0, texel.y)) - lum(vUv + vec2(0.0, texel.y))) * 2.4,
+        1.0));
+      float shade = 1.0 + (dot(n, light) - light.z) * 0.7;
+      float carve = smoothstep(0.8, 0.95, dot(c.rgb, vec3(0.299, 0.587, 0.114)));
+      gl_FragColor = vec4(c.rgb * shade + carve * glow * vec3(1.0, 0.8, 0.5), c.a);
+    }`,
+};
 
 export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
@@ -34,66 +51,42 @@ export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.domElement.style.opacity = "0";
     renderer.domElement.style.transition = "opacity 900ms cubic-bezier(0.22,1,0.36,1)";
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    const env = pmrem.fromScene(room, 0.04).texture;
-    room.dispose();
-    scene.environment = env;
-    scene.environmentIntensity = 0.25;
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-    camera.position.set(0, 0, 8.4);
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
+    camera.position.set(0, 0, DIST);
 
-    // Geometry: face with the carving cut out, chamfered rim, sides, back, and the glowing groove.
-    const face = chip(FACE, 3, 0.07);
-    const outer = inset(face, -RIM);
-    const floorR = inset(RUNE, WALL), floorI = inset(ISLAND, -WALL);
-    const geos = {
-      front: cap(face, [RUNE], Z),
-      island: cap(ISLAND, [], Z),
-      body: loft([[face, Z], [outer, Z - RIM], [outer, -(Z - RIM)], [face, -Z]]),
-      back: cap(face, [], -Z),
-      walls: loft([[RUNE, Z, new THREE.Color("#d9822c")], [floorR, Z - GROOVE, new THREE.Color("#fff1cf")]]),
-      islandWalls: loft([[ISLAND, Z, new THREE.Color("#d9822c")], [floorI, Z - GROOVE, new THREE.Color("#fff1cf")]]),
-      floor: cap(floorR, [floorI], Z - GROOVE),
-      halo: new THREE.PlaneGeometry(2.8, 2.8).translate(0, 0, Z + 0.004),
-    };
-    const { map, bump } = stoneTextures();
-    const stoneMat = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.6, roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
-    const wallMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
-    const floorMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff6e2"), toneMapped: false });
-    const haloTex = haloTexture();
-    const haloMat = new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-
+    // Face: the logo itself. Body: the logo's silhouette stacked backwards in darker stone, so turning it shows depth.
+    // No color space on purpose: the shader reads and writes the logo's sRGB bytes as they are.
+    let loaded = false;
+    const map = new THREE.TextureLoader().load(FACE_SRC, () => (loaded = true));
+    const plane = new THREE.PlaneGeometry(H * ASPECT, H);
+    const faceMat = new THREE.ShaderMaterial({
+      ...faceShader,
+      uniforms: { map: { value: map }, texel: { value: new THREE.Vector2(1.5 / 568, 1.5 / 720) }, light: { value: new THREE.Vector3(0, 0, 1) }, glow: { value: 0 } },
+      transparent: true,
+    });
     const stone = new THREE.Group();
-    stone.add(
-      new THREE.Mesh(geos.front, stoneMat),
-      new THREE.Mesh(geos.island, stoneMat),
-      new THREE.Mesh(geos.body, stoneMat),
-      new THREE.Mesh(geos.back, stoneMat),
-      new THREE.Mesh(geos.walls, wallMat),
-      new THREE.Mesh(geos.islandWalls, wallMat),
-      new THREE.Mesh(geos.floor, floorMat),
-      new THREE.Mesh(geos.halo, haloMat),
-    );
-    const glow = new THREE.PointLight("#ffb050", 1.6, 2.6, 2);
-    glow.position.set(0, 0, Z + 0.7);
-    stone.add(glow);
-    scene.add(stone);
+    stone.add(new THREE.Mesh(plane, faceMat));
+    const front = new THREE.Color("#c9650e"), back = new THREE.Color("#4a1a03");
+    const layerMats = Array.from({ length: LAYERS }, (_, i) => {
+      const k = (i + 1) / LAYERS;
+      const m = new THREE.MeshBasicMaterial({ map, color: front.clone().lerp(back, k), alphaTest: 0.5 });
+      const mesh = new THREE.Mesh(plane, m);
+      mesh.position.z = -k * DEPTH;
+      stone.add(mesh);
+      return m;
+    });
 
-    const hemi = new THREE.HemisphereLight("#ffd9b0", "#2a0e04", 0.45);
-    const key = new THREE.DirectionalLight("#fff1dc", 1.9);
-    key.position.set(-3, 4, 5);
-    const lava = new THREE.PointLight("#ff7417", 10, 9, 2);
-    lava.position.set(0.5, -2.6, 1.8);
-    const rim = new THREE.DirectionalLight("#ff8a3a", 1.8);
-    rim.position.set(3.5, 1.5, -3);
-    scene.add(hemi, key, lava, rim);
+    const dot = dotTexture();
+    const haloMat = new THREE.MeshBasicMaterial({ map: dot, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false });
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(H * 1.15, H * 1.15), haloMat);
+    halo.position.z = -DEPTH - 0.3;
+    stone.add(halo);
+    scene.add(stone);
 
     // Embers drifting up past the stone.
     const N = 70;
@@ -103,11 +96,10 @@ export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?
       speed[i] = 0.18 + Math.random() * 0.4;
     }
     const emberGeo = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(ep, 3));
-    const dot = dotTexture();
     const emberMat = new THREE.PointsMaterial({ size: 0.07, map: dot, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85 });
     scene.add(new THREE.Points(emberGeo, emberMat));
 
-    // Input: hover tilts, horizontal drag turns (vertical stays scroll), a tap strikes the rune.
+    // Input: hover tilts and moves the light, horizontal drag turns (vertical stays scroll), a tap strikes the rune.
     const tilt = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
     let drag: { x: number; yaw: number; moved: boolean } | null = null;
     let yaw = 0;
@@ -116,12 +108,12 @@ export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?
       const r = el.getBoundingClientRect();
       if (drag) {
         if (Math.abs(e.clientX - drag.x) > 5) drag.moved = true;
-        yaw = Math.max(-1.2, Math.min(1.2, drag.yaw + (e.clientX - drag.x) * 0.008));
+        yaw = Math.max(-0.7, Math.min(0.7, drag.yaw + (e.clientX - drag.x) * 0.006));
         return;
       }
       if (e.pointerType !== "mouse") return;
-      tilt.y = ((e.clientX - r.left) / r.width - 0.5) * 0.55;
-      tilt.x = ((e.clientY - r.top) / r.height - 0.5) * 0.4;
+      tilt.y = ((e.clientX - r.left) / r.width - 0.5) * 0.5;
+      tilt.x = ((e.clientY - r.top) / r.height - 0.5) * 0.36;
     };
     const onDown = (e: PointerEvent) => {
       drag = { x: e.clientX, yaw, moved: false };
@@ -151,8 +143,7 @@ export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?
       const w = el.clientWidth, h = el.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      // Keep the whole stone in frame on narrow boxes.
-      camera.position.z = 8.4 * Math.max(1, 0.82 / camera.aspect);
+      camera.position.z = DIST * Math.max(1, ASPECT / camera.aspect);
       camera.updateProjectionMatrix();
     };
     resize();
@@ -163,31 +154,32 @@ export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?
     io.observe(el);
 
     const clock = new THREE.Clock();
+    const light = faceMat.uniforms.light!.value as THREE.Vector3;
     let night = darkRef.current ? 1 : 0;
     let raf = 0, first = true;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(clock.getDelta(), 0.05);
-      if (!visible || document.hidden) return;
+      if (!loaded || !visible || document.hidden) return;
       const t = clock.elapsedTime, now = performance.now();
       night += ((darkRef.current ? 1 : 0) - night) * Math.min(1, dt * 2.5);
 
-      const s = Math.min(1, (now - strikeAt) / 1100);
-      const spin = s < 1 ? (1 - (1 - s) ** 3) * Math.PI * 2 : 0;
+      const s = Math.min(1, (now - strikeAt) / 900);
       const flare = Math.exp(-(now - strikeAt) / 450);
       if (!drag) yaw *= 1 - Math.min(1, dt * 3);
       cur.x += (tilt.x - cur.x) * Math.min(1, dt * 4);
       cur.y += (tilt.y - cur.y) * Math.min(1, dt * 4);
-      stone.rotation.set(-0.1 + cur.x + Math.cos(t * 0.5) * 0.04, 0.2 + cur.y + yaw + spin + Math.sin(t * 0.4) * 0.12, -0.08);
-      stone.position.y = Math.sin(t * 0.9) * 0.07;
+      // A strike jolts the stone: a hop and a shudder, then it settles back to the logo pose.
+      const jolt = s < 1 ? 1 - s : 0;
+      stone.rotation.set(cur.x + Math.cos(t * 0.5) * 0.03, cur.y + yaw + Math.sin(t * 0.4) * 0.07, Math.sin(s * 28) * 0.07 * jolt);
+      stone.position.y = Math.sin(t * 0.9) * 0.05 + Math.sin(s * Math.PI) * 0.22 * jolt;
+      stone.scale.setScalar(1 + flare * 0.05);
 
+      // The light follows the cursor; idle, it circles slowly so the cracks shimmer.
+      light.set(cur.y * 1.6 + Math.sin(t * 0.6) * 0.25, -cur.x * 1.6 + 0.3 + Math.cos(t * 0.6) * 0.15, 1).normalize();
       const pulse = 0.5 + Math.sin(t * 1.6) * 0.5;
-      haloMat.opacity = 0.24 + pulse * 0.1 + night * 0.12 + flare * 0.6;
-      glow.intensity = 1.2 + pulse * 0.5 + night * 0.8 + flare * 5;
-      key.intensity = 1.9 - night * 0.8;
-      hemi.intensity = 0.45 - night * 0.15;
-      lava.intensity = 8 + night * 12 + Math.sin(t * 1.7) * 2.5 + Math.sin(t * 4.3) * 1.2 + flare * 20;
-      renderer.toneMappingExposure = 0.95 + night * 0.08;
+      faceMat.uniforms.glow!.value = pulse * 0.1 + night * 0.06 + flare * 0.9;
+      haloMat.opacity = 0.16 + pulse * 0.08 + night * 0.18 + flare * 0.6;
 
       for (let i = 0; i < N; i++) {
         const k = i * 3;
@@ -219,11 +211,9 @@ export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onCancel);
       el.removeEventListener("pointerleave", onLeave);
-      Object.values(geos).forEach((g) => g.dispose());
-      [stoneMat, wallMat, floorMat, haloMat, emberMat].forEach((m) => m.dispose());
-      [map, bump, haloTex, dot, env].forEach((t) => t.dispose());
-      emberGeo.dispose();
-      pmrem.dispose();
+      [plane, halo.geometry, emberGeo].forEach((g) => g.dispose());
+      [faceMat, haloMat, emberMat, ...layerMats].forEach((m) => m.dispose());
+      [map, dot].forEach((tx) => tx.dispose());
       renderer.dispose();
       renderer.forceContextLoss();
       el.removeChild(renderer.domElement);

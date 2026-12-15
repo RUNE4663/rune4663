@@ -49,7 +49,7 @@ export function LifecycleTrack() {
           <p className="t-h3">{s} <span className="text-fg-3">· {r.name}</span></p>
           <p className="mt-3 text-[15px] leading-[1.6] text-fg-2">{r.detail}</p>
         </div>
-        <pre className="overflow-x-auto rounded-[14px] border border-line bg-bg/50 p-4 font-mono text-[12px] leading-[1.7] text-fg-2">
+        <pre className="overflow-x-auto rounded-[14px] glass p-4 font-mono text-[12px] leading-[1.7] text-fg-2">
           <span className="text-fg-3">{"// receipt = keccak(prev, id, to, data, block)\n"}</span>
           {CALLS[s]}
         </pre>

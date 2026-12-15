@@ -7,7 +7,7 @@ export async function ContractRegistry() {
   const rows = await contractRegistry().catch(() => []);
   if (!rows.length) {
     return (
-      <ul className="divide-y divide-line rounded-[16px] border border-line bg-surface">
+      <ul className="divide-y divide-line rounded-[16px] glass">
         {CONTRACT_INFO.map((c) => (
           <li key={c.key} className="grid gap-1 px-5 py-4 md:grid-cols-[220px_1fr_80px] md:items-center">
             <span className="font-mono text-[13px]">{c.name}</span>
@@ -19,7 +19,7 @@ export async function ContractRegistry() {
     );
   }
   return (
-    <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
+    <div className="overflow-hidden rounded-[16px] glass">
       <div className="hidden grid-cols-[200px_1fr_150px_150px_110px] gap-4 border-b border-line px-5 py-3 font-mono text-[12px] text-fg-3 lg:grid">
         <span>Contract</span><span>Function</span><span>Address</span><span>Implementation</span><span className="text-right">Explorer</span>
       </div>

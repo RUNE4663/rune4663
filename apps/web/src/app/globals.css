@@ -6,7 +6,7 @@
 :root {
   --bg: #ec6e15;
   --surface: #fadcbc;
-  --raised: #f4caa0;
+  --raised: rgb(255 232 208 / 0.45);
   --line: rgb(70 24 0 / 0.16);
   --line-strong: rgb(70 24 0 / 0.3);
   --fg: #1a0b02;
@@ -23,13 +23,23 @@
   --glow: rgb(70 20 0 / 0.45);
   --spark-a: #2a0d02;
   --spark-b: #fff1dc;
+  --glass-fill: rgb(255 232 208 / 0.4);
+  --glass-sheen: rgb(255 255 255 / 0.32);
+  --glass-rim: rgb(255 246 234 / 0.55);
+  --glass-hi: rgb(255 255 255 / 0.75);
+  --glass-lo: rgb(120 40 0 / 0.16);
+  --glass-drop: rgb(110 36 0 / 0.45);
+  --veil: rgb(236 110 21 / 0.62);
+  --vein: rgb(70 20 0 / 0.1);
+  --vein-lit: #fff3c4;
+  --rock-mix: 0.28;
   color-scheme: light;
 }
 
 .dark {
   --bg: #14131a;
   --surface: #1c1a22;
-  --raised: #27242d;
+  --raised: rgb(255 236 214 / 0.06);
   --line: rgb(255 228 200 / 0.08);
   --line-strong: rgb(255 228 200 / 0.16);
   --fg: #f2e8db;
@@ -46,6 +56,16 @@
   --glow: rgb(245 120 30 / 0.55);
   --spark-a: #ff8a2a;
   --spark-b: #ffd98a;
+  --glass-fill: rgb(40 34 44 / 0.46);
+  --glass-sheen: rgb(255 236 214 / 0.1);
+  --glass-rim: rgb(255 232 208 / 0.14);
+  --glass-hi: rgb(255 240 222 / 0.26);
+  --glass-lo: rgb(0 0 0 / 0.35);
+  --glass-drop: rgb(0 0 0 / 0.7);
+  --veil: rgb(20 19 26 / 0.8);
+  --vein: rgb(255 110 30 / 0.2);
+  --vein-lit: #ffb347;
+  --rock-mix: 0.4;
   color-scheme: dark;
 }
 
@@ -157,6 +177,31 @@ body {
   }
 }
 
+/*
+ * Liquid glass, after macOS Tahoe: a clear tinted pane that blurs and saturates whatever moves behind it,
+ * a lit top edge, a darker bottom edge and a soft drop. The world texture behind every page gives it something to bend.
+ */
+@utility glass {
+  border: 1px solid var(--glass-rim);
+  background-color: var(--glass-fill);
+  background-image: linear-gradient(160deg, var(--glass-sheen), transparent 45%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 1px var(--glass-lo),
+    0 20px 44px -26px var(--glass-drop);
+}
+/* The sticky header once the page scrolls under it. */
+@utility glass-bar {
+  background-color: color-mix(in oklab, var(--bg) 38%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow:
+    inset 0 -1px 0 var(--glass-rim),
+    0 10px 30px -20px var(--glass-drop);
+}
+
 /* Buttons: pills with a molten sheen that sweeps across on hover. */
 @utility btn {
   position: relative;
@@ -209,26 +254,38 @@ body {
   padding-inline: 1rem;
   font-size: 14px;
 }
+/* Tinted glass: the accent poured into the pane, lit along the top edge. */
 @utility btn-primary {
-  background-color: var(--accent);
+  background-color: color-mix(in oklab, var(--accent) 86%, transparent);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 55%);
   color: var(--on-accent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6);
+  backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 1px rgb(0 0 0 / 0.3),
+    0 10px 26px -14px var(--glow);
   .dark & {
-    background-image: linear-gradient(180deg, #ffb757, #f2862a);
+    background-image: linear-gradient(180deg, rgb(255 190 100 / 0.95), rgb(242 134 42 / 0.9));
+    box-shadow:
+      inset 0 1px 0 rgb(255 246 226 / 0.75),
+      inset 0 -1px 1px rgb(120 40 0 / 0.45),
+      0 10px 26px -14px var(--glow);
   }
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 10px 28px -10px var(--glow);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.32),
+      inset 0 -1px 1px rgb(0 0 0 / 0.3),
+      0 14px 32px -12px var(--glow);
   }
 }
 @utility btn-ghost {
-  border: 1px solid var(--line-strong);
-  background-color: color-mix(in oklab, var(--surface) 72%, transparent);
+  @apply glass;
   color: var(--fg);
-  backdrop-filter: blur(14px);
   &:hover {
     transform: translateY(-1px);
     border-color: var(--heat-line);
-    background-color: var(--surface);
   }
 }
 
@@ -261,8 +318,57 @@ body {
 @utility lift {
   &:hover {
     transform: translateY(-2px);
-    box-shadow: var(--shadow);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      inset 0 -1px 1px var(--glass-lo),
+      var(--shadow);
   }
+}
+
+/*
+ * The world behind every page: the artwork, blurred and veiled to the page color, cut into cracked
+ * slabs with lava in the seams. The seams nearest the cursor run hot (.world-lamp is moved by Interactions).
+ */
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--veil), var(--veil)),
+    url(/texture/world-light.webp) 72% 40% / cover;
+}
+.dark .world {
+  background-image: linear-gradient(var(--veil), var(--veil)), url(/texture/world-dark.webp);
+}
+.world::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/texture/rock.webp) 0 0 / 560px;
+  mix-blend-mode: overlay;
+  opacity: var(--rock-mix);
+}
+.world-veins {
+  position: absolute;
+  inset: 0;
+  background-color: var(--vein);
+  -webkit-mask: url(/texture/veins.webp) 0 0 / 560px;
+  mask: url(/texture/veins.webp) 0 0 / 560px;
+}
+.world-lamp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--vein-lit), transparent);
+  opacity: 0;
+  transition: opacity 600ms;
+  will-change: transform;
 }
 
 @layer base {

@@ -20,7 +20,7 @@ type Data = {
 export function PortfolioView() {
   const { address } = useAccount();
   const q = useQuery({ queryKey: ["portfolio", address], enabled: Boolean(address), refetchInterval: 15_000, queryFn: async () => (await (await fetch(`/api/v1/portfolio/${address}`)).json()).data as Data });
-  if (!address) return <div className="mt-8 rounded-[16px] border border-line bg-surface p-8 text-center"><p className="text-[18px] font-medium">Connect to load your positions</p><div className="mt-5 inline-block"><WalletButton size="lg" /></div></div>;
+  if (!address) return <div className="mt-8 rounded-[16px] glass p-8 text-center"><p className="text-[18px] font-medium">Connect to load your positions</p><div className="mt-5 inline-block"><WalletButton size="lg" /></div></div>;
   const d = q.data;
   if (!d) return <div className="mt-8 h-64 animate-pulse rounded-[16px] bg-surface" aria-busy />;
   const value = d.holdings.reduce((s, h) => s + (Number(BigInt(h.balance)) / 10 ** h.divisibility) * (spotPriceWei(BigInt(h.ethReserve), BigInt(h.tokenReserve), h.divisibility) / 1e18), 0);
