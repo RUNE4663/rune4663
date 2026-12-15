@@ -3,6 +3,8 @@ import { db } from "@rune4663/db";
 import { formatEther } from "viem";
 import { network } from "@/config/networks";
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 export const POLICY = {
   name: "narrative-agent/v1",
   allowlist: ["market-digest", "lifecycle-recap"] as const,
@@ -37,8 +39,8 @@ export async function runAgent(action: string, artifactId: number) {
   const holders = await db().holder.count({ where: { artifactId, balance: { gt: 0 } } });
   const vol = day24._sum.ethAmount ? formatEther(BigInt(day24._sum.ethAmount.toFixed(0))) : null;
   const text = vol
-    ? `${a.symbol}: ${day24._count} trades for ${Number(vol).toPrecision(4)} ETH in 24h, ${holders} holders, ${m.tradeCount} trades since launch. Charter fee ${m.feeBps / 100}%, platform fee 0%.`
-    : `${a.symbol}: quiet for 24h. ${m.tradeCount} trades and ${holders} holders since launch. Charter fee ${m.feeBps / 100}%, platform fee 0%.`;
+    ? `${a.symbol}: ${plural(day24._count, "trade")} for ${Number(vol).toPrecision(4)} ETH in 24h, ${plural(holders, "holder")}, ${plural(m.tradeCount, "trade")} since launch. Charter fee ${m.feeBps / 100}%, platform fee 0%.`
+    : `${a.symbol}: quiet for 24h. ${plural(m.tradeCount, "trade")} and ${plural(holders, "holder")} since launch. Charter fee ${m.feeBps / 100}%, platform fee 0%.`;
   return log("done", "composed", { text });
 }
 
