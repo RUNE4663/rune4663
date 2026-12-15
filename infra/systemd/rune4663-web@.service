@@ -1,0 +1,25 @@
+[Unit]
+Description=RUNE4663 web (%i)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=rune4663
+Group=rune4663
+WorkingDirectory=/opt/rune4663/%i/current/web/apps/web
+EnvironmentFile=/opt/rune4663/%i/.env
+EnvironmentFile=/opt/rune4663/%i/ports.web
+Environment=HOSTNAME=127.0.0.1
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+MemoryMax=600M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/rune4663/%i
+
+[Install]
+WantedBy=multi-user.target

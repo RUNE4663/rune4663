@@ -1,0 +1,334 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated"
+  moduleFormat = "esm"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ArtifactState {
+  Draft
+  Anchored
+  Verified
+  Open
+  Flowing
+  Returned
+}
+
+model IndexerCursor {
+  key       String   @id
+  lastBlock BigInt
+  updatedAt DateTime @updatedAt
+}
+
+model ArtifactMetadata {
+  hash        String   @id
+  description String
+  website     String?
+  x           String?
+  telegram    String?
+  logo        Bytes?
+  logoType    String?
+  banner      Bytes?
+  bannerType  String?
+  createdAt   DateTime @default(now())
+}
+
+model Artifact {
+  id           Int           @id
+  creator      String
+  runeName     String
+  symbol       String
+  divisibility Int
+  supply       Decimal       @db.Decimal(78, 0)
+  metadataURI  String
+  state        ArtifactState
+  etchTxid     String?
+  runeBlock    BigInt?
+  runeTx       Int?
+  token        String?
+  receipt      String
+  draftTx      String
+  createdAt    DateTime
+  updatedAt    DateTime
+  events       ArtifactEvent[]
+  market       Market?
+  etch         EtchTracking?
+
+  @@index([creator])
+  @@index([state])
+}
+
+model ArtifactEvent {
+  id          String        @id
+  artifactId  Int
+  fromState   ArtifactState
+  toState     ArtifactState
+  receipt     String
+  data        String
+  txHash      String
+  blockNumber BigInt
+  timestamp   DateTime
+  artifact    Artifact      @relation(fields: [artifactId], references: [id])
+
+  @@index([artifactId, blockNumber])
+}
+
+model EtchTracking {
+  artifactId    Int      @id
+  txid          String
+  confirmations Int
+  blockHeight   Int?
+  runestoneName String?
+  matches       Boolean
+  detail        String
+  verifyTx      String?
+  checkedAt     DateTime @updatedAt
+  artifact      Artifact @relation(fields: [artifactId], references: [id])
+}
+
+model Market {
+  artifactId      Int      @id
+  token           String
+  creator         String
+  feeBps          Int
+  rewardShareBps  Int
+  antiSnipeEnds   DateTime
+  antiSnipeMaxEth Decimal  @db.Decimal(78, 0)
+  native          Boolean
+  batchSeconds    Int
+  tradingOpensAt  DateTime
+  virtualEth      Decimal  @db.Decimal(78, 0)
+  supply          Decimal  @db.Decimal(78, 0)
+  realEth         Decimal  @db.Decimal(78, 0)
+  tokenReserve    Decimal  @db.Decimal(78, 0)
+  volumeEth       Decimal  @default(0) @db.Decimal(78, 0)
+  feesEth         Decimal  @default(0) @db.Decimal(78, 0)
+  tradeCount      Int      @default(0)
+  launchTx        String
+  launchedAt      DateTime
+  updatedAt       DateTime @updatedAt
+  artifact        Artifact @relation(fields: [artifactId], references: [id])
+  trades          Trade[]
+  holders         Holder[]
+}
+
+model Trade {
+  id          String   @id
+  artifactId  Int
+  trader      String
+  isBuy       Boolean
+  ethAmount   Decimal  @db.Decimal(78, 0)
+  tokenAmount Decimal  @db.Decimal(78, 0)
+  fee         Decimal  @db.Decimal(78, 0)
+  ethReserve  Decimal  @db.Decimal(78, 0)
+  tokenReserve Decimal @db.Decimal(78, 0)
+  txHash      String
+  blockNumber BigInt
+  timestamp   DateTime
+  market      Market   @relation(fields: [artifactId], references: [artifactId])
+
+  @@index([artifactId, timestamp])
+  @@index([trader])
+}
+
+model Holder {
+  artifactId  Int
+  address     String
+  balance     Decimal  @db.Decimal(78, 0)
+  heldSince   DateTime?
+  updatedAt   DateTime @updatedAt
+  market      Market   @relation(fields: [artifactId], references: [artifactId])
+
+  @@id([artifactId, address])
+  @@index([address])
+}
+
+model BlindBatch {
+  artifactId      Int      @id
+  commitEnd       DateTime
+  revealEnd       DateTime
+  walletCap       Decimal  @db.Decimal(78, 0)
+  requirePass     Boolean
+  participants    Int      @default(0)
+  revealedCount   Int      @default(0)
+  totalDeposits   Decimal  @default(0) @db.Decimal(78, 0)
+  totalRevealed   Decimal  @default(0) @db.Decimal(78, 0)
+  tokensOut       Decimal  @default(0) @db.Decimal(78, 0)
+  clearingPriceE18 Decimal @default(0) @db.Decimal(78, 0)
+  settled         Boolean  @default(false)
+  settleTx        String?
+  updatedAt       DateTime @updatedAt
+}
+
+model OriginPassLeaf {
+  index      Int      @id
+  commitment String   @unique
+  createdAt  DateTime @default(now())
+}
+
+/// Salted HMAC of the Bitcoin address: blocks double issuance without storing the address.
+model OriginPassIssuance {
+  hmac      String   @id
+  createdAt DateTime @default(now())
+}
+
+model OriginPassRoot {
+  root        String   @id
+  issuedCount Int
+  ruleSummary String
+  txHash      String
+  publishedAt DateTime
+}
+
+model PassUse {
+  nullifierHash String   @id
+  scope         String
+  account       String
+  txHash        String
+  timestamp     DateTime
+}
+
+model VaultReturn {
+  id         Int      @id
+  token      String
+  holder     String
+  amount     Decimal  @db.Decimal(78, 0)
+  btcAddress String
+  status     String
+  btcTxid    String?
+  createdAt  DateTime
+  updatedAt  DateTime
+  txHash     String
+}
+
+model VaultEvent {
+  id          String   @id
+  token       String
+  kind        String
+  amount      Decimal  @db.Decimal(78, 0)
+  account     String?
+  btcTxid     String?
+  btcHeight   BigInt?
+  circulating Decimal? @db.Decimal(78, 0)
+  delta       Decimal? @db.Decimal(78, 0)
+  txHash      String
+  timestamp   DateTime
+
+  @@index([token, timestamp])
+}
+
+model RewardRound {
+  id             Int      @id
+  artifactId     Int
+  merkleRoot     String
+  total          Decimal  @db.Decimal(78, 0)
+  claimed        Decimal  @default(0) @db.Decimal(78, 0)
+  holders        Int
+  snapshotBlock  BigInt
+  minHoldSeconds Int
+  capPerHolder   Decimal  @db.Decimal(78, 0)
+  minPayout      Decimal  @db.Decimal(78, 0)
+  claimDeadline  DateTime
+  closed         Boolean  @default(false)
+  tree           Json?
+  txHash         String
+  postedAt       DateTime
+  claims         RewardClaim[]
+
+  @@index([artifactId])
+}
+
+model RewardClaim {
+  id        String      @id
+  roundId   Int
+  account   String
+  amount    Decimal     @db.Decimal(78, 0)
+  txHash    String
+  timestamp DateTime
+  round     RewardRound @relation(fields: [roundId], references: [id])
+}
+
+model PqAccount {
+  id           Int      @id
+  owner        String   @unique
+  pqKeyHash    String
+  recoveryHash String
+  recoveryBytes Int
+  pendingOwner String?
+  updatedAt    DateTime
+}
+
+model PqEvent {
+  id        String   @id
+  accountId Int
+  kind      String
+  token     String?
+  amount    Decimal? @db.Decimal(78, 0)
+  account   String?
+  txHash    String
+  timestamp DateTime
+
+  @@index([accountId])
+}
+
+/// Verifier service log: every ML-DSA check it ran, pass or fail.
+model PqAttestation {
+  id          String   @id @default(cuid())
+  kind        String
+  owner       String
+  messageHash String
+  verified    Boolean
+  reason      String
+  createdAt   DateTime @default(now())
+}
+
+model Edition {
+  tokenId    Int      @id
+  artifactId Int
+  owner      String
+  serial     Int
+  seedHeight BigInt
+  listingWei Decimal? @db.Decimal(78, 0)
+  mintTx     String
+  mintedAt   DateTime
+  updatedAt  DateTime
+
+  @@index([artifactId])
+}
+
+model EditionEvent {
+  id        String   @id
+  tokenId   Int
+  kind      String
+  from      String?
+  to        String?
+  priceWei  Decimal? @db.Decimal(78, 0)
+  txHash    String
+  timestamp DateTime
+
+  @@index([tokenId])
+}
+
+model BtcBlock {
+  height Int      @id
+  hash   String
+  txHash String
+  postedAt DateTime
+}
+
+model AgentAction {
+  id        String   @id @default(cuid())
+  policy    String
+  action    String
+  input     Json
+  output    Json?
+  status    String
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

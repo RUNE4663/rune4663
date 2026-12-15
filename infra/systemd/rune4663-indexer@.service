@@ -1,0 +1,24 @@
+[Unit]
+Description=RUNE4663 indexer and operator workers (%i)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=rune4663
+Group=rune4663
+WorkingDirectory=/opt/rune4663/%i/current/indexer
+EnvironmentFile=/opt/rune4663/%i/.env
+Environment=DEPLOYMENT_FILE=/opt/rune4663/%i/current/indexer/deployment.json
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node indexer.mjs
+Restart=always
+RestartSec=10
+MemoryMax=300M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/rune4663/%i
+
+[Install]
+WantedBy=multi-user.target

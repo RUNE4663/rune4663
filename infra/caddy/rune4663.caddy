@@ -1,0 +1,18 @@
+testnet.rune4663.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:4801
+}
+
+# Mainnet block is enabled only after the mainnet release is confirmed.
+# rune4663.com {
+# 	encode zstd gzip
+# 	reverse_proxy 127.0.0.1:4811
+# }

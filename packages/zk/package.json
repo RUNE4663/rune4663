@@ -1,0 +1,19 @@
+{
+  "name": "@rune4663/zk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:circuit": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "circom2": "0.2.23",
+    "circomlib": "2.0.5",
+    "snarkjs": "0.7.5"
+  },
+  "dependencies": {
+    "poseidon-lite": "^0.3.0"
+  },
+  "exports": {
+    "./tree": "./src/tree.ts"
+  }
+}

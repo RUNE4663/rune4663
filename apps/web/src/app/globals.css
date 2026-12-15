@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f7efe3;
+  --surface: #fffaf3;
+  --raised: #f0e4d2;
+  --line: rgb(42 26 12 / 0.1);
+  --line-strong: rgb(42 26 12 / 0.18);
+  --fg: #23160b;
+  --fg-2: #5c4633;
+  --fg-3: #7a624c;
+  --accent: #ec8a24;
+  --accent-ink: #9c4c08;
+  --on-accent: #1e1207;
+  --band: #ef9a3e;
+  --pos: #15803d;
+  --neg: #c2410c;
+  --shadow: 0 8px 24px rgb(42 26 12 / 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #120d0a;
+  --surface: #1a1410;
+  --raised: #261d16;
+  --line: rgb(241 231 218 / 0.08);
+  --line-strong: rgb(241 231 218 / 0.16);
+  --fg: #f2e8db;
+  --fg-2: #b6a593;
+  --fg-3: #93816e;
+  --accent: #f59b2f;
+  --accent-ink: #f7ab52;
+  --on-accent: #1e1207;
+  --band: #1f1610;
+  --pos: #4cc38a;
+  --neg: #f0714a;
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-band: var(--band);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-rune: var(--font-runic), var(--font-bricolage), serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
