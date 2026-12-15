@@ -85,7 +85,7 @@ export default async function RunePage({ params }: { params: Promise<{ id: strin
                 )}
               </Panel>
               {holders.length ? (
-                <Panel title="Holders" meta={`${m.holders} wallets`}>
+                <Panel title="Holders" meta={`${m.holders} ${m.holders === 1 ? "wallet" : "wallets"}`}>
                   <ul className="space-y-2.5">
                     {holders.slice(0, 20).map((h, i) => {
                       const pct = (Number(BigInt(h.balance)) / Number(BigInt(m.supply))) * 100;
