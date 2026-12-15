@@ -1,7 +1,9 @@
 "use client";
 
 import { formatEther } from "viem";
-import { useAccount } from "wagmi";
+import { useAccount, useReadContract } from "wagmi";
+import { ArrowUpRight } from "lucide-react";
+import { explorerTx } from "@/config/networks";
 import { useQuery } from "@tanstack/react-query";
 import { Btn, Panel, TxLine } from "@/components/ui";
 import { C } from "@/lib/contracts";
@@ -20,7 +22,8 @@ function Claim({ round }: { round: RoundView }) {
       return r.ok ? ((await r.json()).data as { amount: string; proof: `0x${string}`[] }) : null;
     },
   });
-  if (!q.data || round.closed) return null;
+  const done = useReadContract({ ...C!.rewards, functionName: "claimedBy", args: [BigInt(round.id), address!], query: { enabled: Boolean(address) } });
+  if (!q.data || round.closed || done.data === true) return null;
   return (
     <>
       <Btn variant="quiet" className="mt-3 w-full" onClick={() => send({ ...C!.rewards, functionName: "claim", args: [BigInt(round.id), BigInt(q.data!.amount), q.data!.proof] })}>
@@ -40,9 +43,13 @@ export function RewardsPanel({ rounds, rewardShareBps }: { rounds: RoundView[]; 
             <li key={r.id} className="border-b border-line pb-4 last:border-0 last:pb-0">
               <div className="flex items-baseline justify-between font-mono text-[13px]">
                 <span>Round {r.id}</span>
-                <span className="tnum">{fmtNum(Number(formatEther(BigInt(r.total))), 5)} ETH · {r.holders} holders</span>
+                <span className="tnum">{fmtNum(Number(formatEther(BigInt(r.total))), 5)} ETH · {r.holders} {r.holders === 1 ? "holder" : "holders"}</span>
               </div>
-              <p className="mt-1 font-mono text-[11px] text-fg-3">held ≥ {fmtDuration(r.minHoldSeconds)} · cap {fmtNum(Number(formatEther(BigInt(r.capPerHolder))), 4)} ETH · posted {timeAgo(r.postedAt)}{r.closed ? " · closed" : ""}</p>
+              <p className="mt-1 font-mono text-[11px] text-fg-3">held ≥ {fmtDuration(r.minHoldSeconds)} · cap {fmtNum(Number(formatEther(BigInt(r.capPerHolder))), 4)} ETH{r.closed ? " · closed" : ""}</p>
+              <p className="mt-1 flex items-center justify-between font-mono text-[11px] text-fg-3">
+                <span className={BigInt(r.claimed) > 0n ? "text-pos" : undefined}>{BigInt(r.claimed) > 0n ? `paid ${fmtNum(Number(formatEther(BigInt(r.claimed))), 5)} ETH` : "open for claims"}</span>
+                <a href={explorerTx(r.txHash)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-accent-ink">posted {timeAgo(r.postedAt)} <ArrowUpRight size={11} strokeWidth={1.5} /></a>
+              </p>
               <Claim round={r} />
             </li>
           ))}
