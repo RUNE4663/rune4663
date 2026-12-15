@@ -42,13 +42,13 @@ export default function Developers() {
         </div>
         <aside className="space-y-4">
           <TryIt />
-          <Panel title="SDK" meta="@rune4663/sdk">
-            <pre className="overflow-x-auto font-mono text-[12px] leading-[1.7] text-fg-2">{`import { Rune4663, runeLaunchpadAbi } from "@rune4663/sdk";
+          <Panel title="SDK" meta="rune4663.mjs · ESM">
+            <pre className="overflow-x-auto font-mono text-[12px] leading-[1.7] text-fg-2">{`import { Rune4663, runeLaunchpadAbi } from "${network.siteUrl}/sdk/rune4663.mjs";
 
 const api = new Rune4663("${network.siteUrl}");
 const markets = await api.markets();
 const { candles } = await api.candles(1, "1h");`}</pre>
-            <p className="mt-3 text-[13px] text-fg-3">Ships the typed client and every contract ABI as const, ready for viem and wagmi.</p>
+            <p className="mt-3 text-[13px] text-fg-3">One file, no dependencies: the typed read client plus every contract ABI as const, ready for viem and wagmi. Imports straight from the URL in browsers, Deno and Bun; for Node, <a href="/sdk/rune4663.mjs" download className="text-accent-ink hover:underline">download it</a> next to your script.</p>
           </Panel>
           <Panel title="Chain">
             <dl className="space-y-1.5 font-mono text-[12px]">

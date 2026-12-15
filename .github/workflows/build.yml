@@ -33,6 +33,8 @@ jobs:
         run: pnpm --filter @rune4663/contracts build
       - name: Typecheck
         run: pnpm -r --if-present typecheck
+      - name: SDK file
+        run: pnpm --filter @rune4663/sdk bundle
       - name: Web
         run: pnpm --filter @rune4663/web build
       - name: Package

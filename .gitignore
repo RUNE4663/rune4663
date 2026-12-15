@@ -29,3 +29,4 @@ test-results/
 packages/contracts/deployments/default.json
 apps/web/src/config/deployment.generated.json
 packages/contracts/deployments/localhost.json
+apps/web/public/sdk/
