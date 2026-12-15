@@ -35,5 +35,6 @@ export const deployment = z
   );
 
 export const CHAIN_ID = { mainnet: 4663, testnet: 46630, local: 31337 }[env.NETWORK];
-export const BTC_CONFIRMATIONS = env.NETWORK === "mainnet" ? 6 : 3;
+// Must match bitcoinConfirmations in apps/web/src/config/networks.ts.
+export const BTC_CONFIRMATIONS = env.NETWORK === "mainnet" ? 6 : 1;
 if (deployment.chainId !== CHAIN_ID) throw new Error(`deployment chain ${deployment.chainId} does not match NETWORK=${env.NETWORK}`);

@@ -51,7 +51,7 @@ const local: NetworkConfig = {
   explorer: "http://127.0.0.1:8545",
   bitcoinNetwork: "signet",
   bitcoinExplorer: "https://mempool.space/signet",
-  bitcoinConfirmations: 3,
+  bitcoinConfirmations: 1,
   siteUrl: "http://localhost:3463",
   deployment: load(baked),
 };
@@ -80,7 +80,7 @@ export const network: NetworkConfig =
         explorer: "https://explorer.testnet.chain.robinhood.com",
         bitcoinNetwork: "signet",
         bitcoinExplorer: "https://mempool.space/signet",
-        bitcoinConfirmations: 3,
+        bitcoinConfirmations: 1, // Signet: one block is final enough for testnet; mainnet waits for 6
         siteUrl: "https://testnet.rune4663.com",
         deployment: load(baked),
       };
