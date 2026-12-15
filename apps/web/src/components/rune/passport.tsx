@@ -64,7 +64,7 @@ export function Passport({ p }: { p: P }) {
       ) : null}
       <dl className="divide-y divide-line px-6 py-2">
         <Row k="State"><RuneTag state={p.state as State} /></Row>
-        <Row k="Supply">{BigInt(p.supply).toLocaleString("en-US")} <span className="text-fg-3">· {p.divisibility} decimals</span></Row>
+        <Row k="Supply">{BigInt(p.supply).toLocaleString("en-US")} <span className="text-fg-3">· div {p.divisibility}</span></Row>
         {p.etchTxid ? <Row k="Etching"><Ext href={bitcoinTx(p.etchTxid)}>{shortHash(p.etchTxid)}</Ext></Row> : null}
         {p.etch ? <Row k="Confirmations">{p.etch.confirmations} / {network.bitcoinConfirmations} {p.etch.matches ? <span className="text-pos">· runestone matches</span> : <span className="text-fg-3">· {p.etch.detail}</span>}</Row> : null}
         {p.token ? <Row k="Mirror"><Ext href={explorerAddress(p.token)}>{shortAddr(p.token)}</Ext></Row> : null}
