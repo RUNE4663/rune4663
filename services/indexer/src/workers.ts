@@ -6,6 +6,7 @@ import { runeEditionsAbi, runeLaunchpadAbi, runeOriginPassAbi, runeOriginRegistr
 import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { decodeEventLog } from "viem";
 import { allocate } from "./rewards.ts";
+import { relayWorker } from "./relay.ts";
 import { buildTree } from "@rune4663/zk/tree";
 import { BTC_CONFIRMATIONS, CHAIN_ID, deployment, env } from "./env.ts";
 
@@ -135,7 +136,12 @@ export function startWorkers() {
       console.error(`worker ${name}:`, err instanceof Error ? err.message : err);
     }
   };
+  const relayTick = env.BTC_RELAY_WIF
+    ? relayWorker({ pub: pub as never, send: send as never, wif: env.BTC_RELAY_WIF, network: env.NETWORK === "mainnet" ? "mainnet" : "signet", registry: C.registry.proxy })
+    : null;
+  if (!relayTick) console.log("relay: BTC_RELAY_WIF unset, ETH-funded etching is off");
   const tick = async () => {
+    if (relayTick) await run("relay", relayTick);
     await run("etch", etchTick);
     await run("seed", seedTick);
     await run("root", rootTick);

@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { decodeEventLog, parseEther } from "viem";
-import { useAccount } from "wagmi";
+import { decodeEventLog, formatEther, parseEther } from "viem";
+import { useAccount, useReadContract } from "wagmi";
 import { Check, Copy } from "lucide-react";
 import { WalletButton } from "@/components/connect-button";
 import { RuneTag } from "@/components/rune-tag";
@@ -14,7 +14,9 @@ import { C } from "@/lib/contracts";
 import { STATES, type State } from "@/lib/lifecycle";
 import { useTx } from "@/lib/use-tx";
 
-type PassportLite = { id: number; runeName: string; symbol: string; divisibility: number; supply: string; state: State; etchTxid: string | null; creator: string; etch: { confirmations: number; matches: boolean; detail: string } | null };
+type Relay = { status: string; detail: string; feeRate: number | null; costSats: number | null; commitTxid: string | null; revealTxid: string | null; fulfillTx: string | null; deadline: string };
+type PassportLite = { id: number; runeName: string; symbol: string; divisibility: number; supply: string; state: State; etchTxid: string | null; creator: string; etch: { confirmations: number; matches: boolean; detail: string } | null; relay: Relay | null };
+type Quote = { sats: string; feeRate: number; vbytes: number; ethPerBtc: number; quoteWei: string; bufferBps: number; deadlineSeconds: number };
 
 const spaced = (name: string) => name.replace(/[^A-Z]/g, "");
 
@@ -80,7 +82,7 @@ export function LaunchFlow() {
             </div>
           )}
         </Step>
-        <Step n={2} title="Etch on Bitcoin and anchor the txid" hint="reveal from your Bitcoin wallet, paste the txid → anchor" done={stateIdx >= 1} active={stateIdx === 0 && Boolean(address)}>{p ? <AnchorStep p={p} onDone={() => passport.refetch()} /> : null}</Step>
+        <Step n={2} title="Etch on Bitcoin" hint="pay in ETH and the relayer etches it, or etch from your own Bitcoin wallet" done={stateIdx >= 1} active={stateIdx === 0 && Boolean(address)}>{p ? <EtchStep p={p} onDone={() => passport.refetch()} /> : null}</Step>
         <Step n={3} title="Verification" hint={`runestone decoded, name matched, ${network.bitcoinConfirmations} confirmations → verify`} done={stateIdx >= 2} active={stateIdx === 1}>{p ? <VerifyStep p={p} /> : null}</Step>
         <Step n={4} title="Open the market" hint="lock the Charter, optional Blind Batch or dev buy → launch" done={stateIdx >= 3} active={stateIdx === 2 && Boolean(address)}>{p ? <OpenStep p={p} onDone={() => router.push(`/runes/${p.id}`)} /> : null}</Step>
       </ol>
@@ -95,7 +97,8 @@ export function LaunchFlow() {
         <Panel title="What lands on-chain">
           <ul className="space-y-2 font-mono text-[12px] leading-[1.6] text-fg-3">
             <li>createDraft → ArtifactDrafted, receipt #1</li>
-            <li>anchor → StateChanged(Draft→Anchored)</li>
+            <li>requestRelay → ETH escrow, relayer etches commit + reveal</li>
+            <li>fulfillRelay or anchor → StateChanged(Draft→Anchored)</li>
             <li>verify → Rune ID written by the attestor</li>
             <li>launch → clone + MarketLaunched + Charter</li>
           </ul>
@@ -155,6 +158,117 @@ function DraftForm({ onDrafted }: { onDrafted: (id: number) => void }) {
         {err ? <p className="mt-3 font-mono text-[12px] text-neg">{err}</p> : null}
         <TxLine state={state} />
       </div>
+    </div>
+  );
+}
+
+function EtchStep({ p, onDone }: { p: PassportLite; onDone: () => void }) {
+  const [mode, setMode] = useState<"eth" | "self">("eth");
+  const tab = (m: typeof mode, label: string) => (
+    <button type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className={`h-9 rounded-full px-4 text-[13px] transition-colors duration-150 ${mode === m ? "bg-accent text-on-accent" : "text-fg-2 hover:text-fg"}`}>{label}</button>
+  );
+  return (
+    <div className="space-y-5">
+      <div className="inline-flex rounded-full border border-line bg-raised p-1">{tab("eth", "Pay with ETH")}{tab("self", "Etch from my Bitcoin wallet")}</div>
+      {mode === "eth" ? <EthEtch p={p} onDone={onDone} /> : <AnchorStep p={p} onDone={onDone} />}
+    </div>
+  );
+}
+
+function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 py-1.5 font-mono text-[13px]">
+      <span className="text-fg-3">{k}</span>
+      <span className={strong ? "text-[15px] text-fg" : "text-fg-2"}>{v}</span>
+    </div>
+  );
+}
+
+const RELAY_STAGES = [
+  { key: "escrow", label: "ETH escrow locked on Robinhood Chain" },
+  { key: "committed", label: "Commit broadcast on Bitcoin" },
+  { key: "revealed", label: "Reveal broadcast, runestone etched" },
+  { key: "fulfilled", label: "Anchored on Robinhood Chain" },
+] as const;
+
+/** ETH-funded etch: quote, escrow with requestRelay, then follow the relayer until fulfillRelay anchors the Draft. */
+function EthEtch({ p, onDone }: { p: PassportLite; onDone: () => void }) {
+  const { state, send } = useTx();
+  const escrow = useReadContract({ ...C!.registry, functionName: "relays", args: [BigInt(p.id)], query: { refetchInterval: 8000 } });
+  const [, amount, deadline, settled] = (escrow.data as readonly [string, bigint, bigint, boolean] | undefined) ?? [null, 0n, 0n, false];
+  const open = amount > 0n && !settled;
+  const quote = useQuery({
+    queryKey: ["etch-quote", p.id],
+    enabled: !open,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const r = await fetch("/api/etch/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: p.id }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error?.message ?? "Quote unavailable");
+      return j.data as Quote;
+    },
+  });
+
+  if (open) {
+    const r = p.relay;
+    const at = r?.status === "fulfilled" ? 3 : r?.status === "revealed" ? 2 : r?.status === "committed" ? 1 : 0;
+    const stuck = r?.status === "failed" || r?.status === "underfunded";
+    const reclaimable = Date.now() / 1000 > Number(deadline);
+    return (
+      <div className="space-y-4">
+        <ol className="space-y-2">
+          {RELAY_STAGES.map((st, i) => (
+            <li key={st.key} className="flex items-center gap-3 text-[14px]">
+              <span className={`grid size-5 place-items-center rounded-full font-mono text-[11px] ${i <= at ? "bg-pos/15 text-pos" : i === at + 1 && !stuck ? "bg-accent text-on-accent" : "bg-raised text-fg-3"}`}>{i <= at ? <Check size={12} strokeWidth={2} /> : i + 1}</span>
+              <span className={i <= at ? "text-fg" : "text-fg-2"}>{st.label}</span>
+              {st.key === "committed" && r?.commitTxid ? <a className="font-mono text-[12px] text-fg-3 underline-offset-2 hover:underline" href={bitcoinTx(r.commitTxid)} target="_blank" rel="noreferrer">{r.commitTxid.slice(0, 8)}…</a> : null}
+              {st.key === "revealed" && r?.revealTxid ? <a className="font-mono text-[12px] text-fg-3 underline-offset-2 hover:underline" href={bitcoinTx(r.revealTxid)} target="_blank" rel="noreferrer">{r.revealTxid.slice(0, 8)}…</a> : null}
+            </li>
+          ))}
+        </ol>
+        <p className={`font-mono text-[12px] ${stuck ? "text-neg" : "text-fg-3"}`}>{r?.detail || "Queued. The relayer picks up new escrows within a minute."}</p>
+        <p className="font-mono text-[12px] text-fg-3">{formatEther(amount)} ETH in escrow · the reveal waits 6 Bitcoin blocks after the commit, about an hour</p>
+        {reclaimable ? (
+          <>
+            <Btn onClick={async () => { if (await send({ ...C!.registry, functionName: "refundRelay", args: [BigInt(p.id)] })) { escrow.refetch(); onDone(); } }}>Reclaim {formatEther(amount)} ETH</Btn>
+            <TxLine state={state} />
+          </>
+        ) : stuck ? (
+          <p className="text-[14px] text-fg-2">Reclaim the full escrow from {new Date(Number(deadline) * 1000).toLocaleString("en-US")}.</p>
+        ) : null}
+      </div>
+    );
+  }
+
+  const q = quote.data;
+  const btcFee = q ? BigInt(q.sats) - 546n : 0n;
+  return (
+    <div className="space-y-4">
+      <p className="text-[15px] text-fg-2">No Bitcoin wallet needed. You pay one ETH quote, the RUNE4663 relayer etches {p.runeName} on Bitcoin{network.bitcoinNetwork === "signet" ? " Signet" : ""} with the full supply premined, and your Draft anchors itself.</p>
+      {q ? (
+        <div className="rounded-[10px] border border-line bg-raised px-4 py-2">
+          <Row k="Bitcoin network fee" v={`${btcFee.toLocaleString("en-US")} sats · ${q.vbytes} vB at ${q.feeRate} sat/vB`} />
+          <Row k="Postage" v="546 sats, the output that holds the premine" />
+          <Row k="Rate" v={`1 BTC = ${q.ethPerBtc.toFixed(2)} ETH`} />
+          <Row k="Relay buffer" v={`+${q.bufferBps / 100}% for fee and price moves until the reveal`} />
+          <Row k="Platform fee" v="0%" />
+          <div className="mt-1 border-t border-line pt-1"><Row k="You pay" v={`${formatEther(BigInt(q.quoteWei))} ETH`} strong /></div>
+        </div>
+      ) : (
+        <p className="font-mono text-[12px] text-fg-3">{quote.error ? (quote.error as Error).message : "Pricing the etch from live Bitcoin fees…"}</p>
+      )}
+      <Btn
+        disabled={!q || state.status === "signing" || state.status === "pending"}
+        onClick={async () => {
+          if (!q) return;
+          const until = BigInt(Math.floor(Date.now() / 1000) + q.deadlineSeconds);
+          if (await send({ ...C!.registry, functionName: "requestRelay", args: [BigInt(p.id), until], value: BigInt(q.quoteWei) })) escrow.refetch();
+        }}
+      >
+        {q ? `Pay ${formatEther(BigInt(q.quoteWei))} ETH and etch` : "Pay with ETH"}
+      </Btn>
+      <TxLine state={state} />
+      <p className="font-mono text-[12px] text-fg-3">The premine sits in the RUNE4663 relay wallet on Bitcoin as the reserve behind the mirror token. Not etched within {q ? q.deadlineSeconds / 3600 : 48} hours? Reclaim the full escrow from this page.</p>
     </div>
   );
 }

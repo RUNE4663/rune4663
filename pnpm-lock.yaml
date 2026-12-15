@@ -178,22 +178,22 @@ importers:
 
   packages/core:
     dependencies:
-      '@magiceden-oss/runestone-lib':
-        specifier: ^1.0.2
-        version: 1.0.2
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
-    devDependencies:
       '@bitcoinerlab/secp256k1':
         specifier: 1.2.0
         version: 1.2.0
+      '@magiceden-oss/runestone-lib':
+        specifier: ^1.0.2
+        version: 1.0.2
       bitcoinjs-lib:
         specifier: 7.0.5
         version: 7.0.5(typescript@5.9.3)
       ecpair:
         specifier: 3.0.2
         version: 3.0.2(typescript@5.9.3)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
       tsx:
         specifier: ^4.23.16
         version: 4.23.16
@@ -273,9 +273,15 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@magiceden-oss/runestone-lib':
+        specifier: ^1.0.2
+        version: 1.0.2
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      bitcoinjs-lib:
+        specifier: 7.0.5
+        version: 7.0.5(typescript@5.9.3)
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2

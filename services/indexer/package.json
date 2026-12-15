@@ -22,6 +22,8 @@
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "typescript": "5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "bitcoinjs-lib": "7.0.5",
+    "@magiceden-oss/runestone-lib": "^1.0.2"
   }
 }

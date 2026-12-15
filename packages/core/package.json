@@ -3,16 +3,18 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./bitcoin": "./src/bitcoin.ts"
+    "./bitcoin": "./src/bitcoin.ts",
+    "./etch": "./src/etch.ts",
+    "./etch-tx": "./src/etch-tx.ts"
   },
   "dependencies": {
     "@magiceden-oss/runestone-lib": "^1.0.2",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
+    "zod": "^4.6.7",
     "@bitcoinerlab/secp256k1": "1.2.0",
     "bitcoinjs-lib": "7.0.5",
-    "ecpair": "3.0.2",
+    "ecpair": "3.0.2"
+  },
+  "devDependencies": {
     "tsx": "^4.23.16"
   }
 }

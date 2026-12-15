@@ -10,6 +10,8 @@ const schema = z.object({
   POLL_MS: z.coerce.number().int().min(500).default(3000),
   CHUNK_BLOCKS: z.coerce.number().int().min(100).default(20000),
   WORKERS: z.enum(["on", "off"]).default("on"),
+  // Bitcoin key of the ETH-funded etch relayer (WIF for the active Bitcoin network). Unset: the relayer stays off.
+  BTC_RELAY_WIF: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{51,52}$/).optional(),
 });
 
 const parsed = schema.safeParse(process.env);

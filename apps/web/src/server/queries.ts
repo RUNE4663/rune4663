@@ -118,6 +118,7 @@ export async function getCandles(id: number, intervalSec: number, decimals: numb
 export async function getPassport(id: number) {
   const a = await db().artifact.findUnique({ where: { id }, include: { events: { orderBy: { blockNumber: "asc" } }, etch: true } });
   if (!a) return null;
+  const relay = await db().etchRelay.findUnique({ where: { artifactId: id }, select: { status: true, detail: true, feeRate: true, costSats: true, commitTxid: true, revealTxid: true, fulfillTx: true, amountWei: true, deadline: true, updatedAt: true } });
   const hash = /\/api\/v1\/metadata\/([0-9a-f]{40})\/json$/.exec(a.metadataURI)?.[1];
   const meta = hash ? await db().artifactMetadata.findUnique({ where: { hash }, select: { description: true, website: true, x: true, telegram: true, logoType: true, bannerType: true } }) : null;
   return {
@@ -137,6 +138,7 @@ export async function getPassport(id: number) {
     draftTx: a.draftTx,
     createdAt: a.createdAt.toISOString(),
     events: a.events.map((e) => ({ from: e.fromState, to: e.toState, receipt: e.receipt, data: e.data, txHash: e.txHash, timestamp: e.timestamp.toISOString() })),
+    relay: relay ? { ...relay, amountWei: s(relay.amountWei)!, deadline: relay.deadline.toISOString(), updatedAt: relay.updatedAt.toISOString() } : null,
     etch: a.etch ? { txid: a.etch.txid, confirmations: a.etch.confirmations, blockHeight: a.etch.blockHeight, runestoneName: a.etch.runestoneName, matches: a.etch.matches, detail: a.etch.detail, verifyTx: a.etch.verifyTx, checkedAt: a.etch.checkedAt.toISOString() } : null,
   };
 }

@@ -90,6 +90,24 @@ model EtchTracking {
   artifact      Artifact @relation(fields: [artifactId], references: [id])
 }
 
+/// ETH-funded etch: the relayer's commit–reveal progress for an escrow posted with RuneOriginRegistry.requestRelay.
+model EtchRelay {
+  artifactId  Int      @id
+  amountWei   Decimal  @db.Decimal(78, 0)
+  deadline    DateTime
+  status      String // waiting | underfunded | committed | revealed | fulfilled | failed
+  detail      String
+  feeRate     Int?
+  costSats    Int?
+  commitTxid  String?
+  commitHex   String?
+  commitValue Int?
+  revealTxid  String?
+  revealHex   String?
+  fulfillTx   String?
+  updatedAt   DateTime @updatedAt
+}
+
 model Market {
   artifactId      Int      @id
   token           String

@@ -18,6 +18,14 @@ export function configureBitcoin(apiUrl: string, label: string) {
   networkLabel = label;
 }
 
+/** Esplora call for the relayer: parsed JSON, or the raw text body (txids, heights); throws on non-2xx. */
+export async function esplora<T = unknown>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${base}${path}`, { cache: "no-store", signal: AbortSignal.timeout(15_000), ...init });
+  const body = await res.text();
+  if (!res.ok) throw new Error(`bitcoin api ${res.status}: ${body.slice(0, 160)}`);
+  return (body.startsWith("{") || body.startsWith("[") ? JSON.parse(body) : body) as T;
+}
+
 async function api(path: string): Promise<Response> {
   const res = await fetch(`${base}${path}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
   return res;
