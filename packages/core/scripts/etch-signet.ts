@@ -15,7 +15,7 @@ import { join } from "node:path";
 bitcoin.initEccLib(ecc);
 const ECPair = ECPairFactory(ecc);
 const network = bitcoin.networks.testnet; // Signet shares testnet address encoding (tb1…)
-const API = "https://mempool.space/signet/api";
+const API = process.env.SIGNET_API_URL ?? "https://mempool.space/signet/api"; // any Esplora-compatible Signet API
 const DIR = join(homedir(), ".rune4663-secrets");
 const KEY_FILE = join(DIR, "signet.env");
 const STATE_DIR = join(DIR, "etch");
@@ -74,7 +74,8 @@ async function commit(name: string, symbol: string, divisibility: number, premin
 
   const revealVsize = 200n + BigInt(encodedRunestone.length);
   const commitValue = POSTAGE + revealVsize * FEE_RATE;
-  const utxos = (await api<Utxo[]>(`/address/${w.address}/utxo`)).filter((u) => u.status.confirmed);
+  // Unconfirmed change is fine to chain on: the reveal waits for the commit to be 6 deep anyway.
+  const utxos = await api<Utxo[]>(`/address/${w.address}/utxo`);
   const psbt = new bitcoin.Psbt({ network });
   let inValue = 0n;
   for (const u of utxos) {
