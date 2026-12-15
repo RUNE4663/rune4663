@@ -377,6 +377,7 @@ export default function LavaSplash({ onDived, onReady, onPick }: { onDived: (x: 
       glyphMats.forEach((m) => m.map?.dispose());
       [map, bump, dot].forEach((t) => t.dispose());
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     };
   }, []);

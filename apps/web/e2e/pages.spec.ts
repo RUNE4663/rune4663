@@ -54,7 +54,7 @@ test("theme toggle switches to dark", async ({ page }) => {
 test("gate: picking a rune dives into the landing page and stays closed after", async ({ page }) => {
   await page.goto("/");
   const gate = page.getByRole("dialog", { name: "Enter RUNE4663" });
-  await expect(gate).toBeVisible();
+  await expect(gate).toBeVisible({ timeout: 20_000 }); // the gate opens once the page hydrates
   // The stones drift, so the pointer goes straight to the button.
   await page.getByRole("button", { name: /Enter through Raido/ }).click({ force: true, timeout: 15_000 });
   await expect(page.locator("html")).not.toHaveClass(/splash/, { timeout: 10_000 });

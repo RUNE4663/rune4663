@@ -9,6 +9,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: { formats: ["image/avif", "image/webp"] },
+  // Dynamic pages stay in the client cache for 30 s, so going back and forth between menus is instant.
+  experimental: { staleTimes: { dynamic: 30, static: 300 } },
   async headers() {
     return [
       {
@@ -22,6 +24,10 @@ const config: NextConfig = {
       // Public read API and the SDK file are meant to be used from other origins.
       { source: "/api/v1/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
       { source: "/sdk/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }, { key: "Cache-Control", value: "public, max-age=300" }] },
+      // Artwork and brand files change rarely; revalidating them on every page costs a round trip each.
+      { source: "/artwork-:file", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
+      { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
+      { source: "/zk/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     ];
   },
 };

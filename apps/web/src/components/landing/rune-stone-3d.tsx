@@ -225,6 +225,7 @@ export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?
       emberGeo.dispose();
       pmrem.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       el.removeChild(renderer.domElement);
     };
   }, []);

@@ -95,6 +95,16 @@ export function Splash() {
         </>
       ) : null}
       {phase === "reveal" ? <div ref={veil} className="absolute inset-0" style={{ background: MOLTEN }} /> : null}
+      {phase === "off" ? (
+        // Server-rendered, so a slow connection sees the forge warming up instead of a blank screen.
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="splash-glow absolute inset-0" aria-hidden />
+          <div className="relative flex flex-col items-center gap-5">
+            <Image src="/brand/wordmark.png" alt="RUNE4663" width={669} height={160} priority className="h-10 w-auto md:h-14" />
+            <p className="font-mono text-[12px] text-[#e9c9a4]/80">Heating the forge</p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

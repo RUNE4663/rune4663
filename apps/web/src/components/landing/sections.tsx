@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, FileCheck2, Flame, Users } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Bitcoin, Check, FileCheck2, Flame, Users } from "lucide-react";
 import { formatUnits } from "viem";
 import { RuneTag } from "@/components/rune-tag";
 import { explorerAddress, explorerTx, network } from "@/config/networks";
@@ -230,7 +230,7 @@ export function HowItWorks({ sample }: { sample: MarketView | null }) {
             title="Etch it on Bitcoin"
             art={
               <div className="rotate-[-1.5deg] rounded-[16px] border border-line bg-bg/60 p-4 shadow-[var(--shadow)] transition-transform duration-300 hover:rotate-0">
-                <div className="flex items-center gap-2 text-[13px] font-semibold"><span className="grid size-6 place-items-center rounded-full bg-accent text-[12px] text-on-accent">₿</span> Runestone · {network.bitcoinNetwork === "signet" ? "Signet" : "Bitcoin"}</div>
+                <div className="flex items-center gap-2 text-[13px] font-semibold"><span className="grid size-6 place-items-center rounded-full bg-accent text-on-accent"><Bitcoin size={14} strokeWidth={2} aria-hidden /></span> Runestone · {network.bitcoinNetwork === "signet" ? "Signet" : "Bitcoin"}</div>
                 <dl className="mt-4 space-y-2 font-mono text-[12px]">
                   {[["Rune", name], ["Symbol", sample?.symbol ?? "ᚱ"], ["Divisibility", String(sample?.divisibility ?? 1)], ["Supply", sample ? fmtNum(Number(formatUnits(BigInt(sample.supply), sample.divisibility))) : "4,663,000"]].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-4"><dt className="text-fg-3">{k}</dt><dd className="truncate">{v}</dd></div>
