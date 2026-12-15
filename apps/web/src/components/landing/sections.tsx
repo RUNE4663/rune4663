@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { network } from "@/config/networks";
+import { explorerAddress, network } from "@/config/networks";
+import { C } from "@/lib/contracts";
 import { fmtEth, fmtNum } from "@/lib/format";
 import { CurveSim } from "./curve-sim";
 import { LifecycleTrack } from "./lifecycle-track";
@@ -82,7 +83,7 @@ export function LaunchSection() {
 }
 
 const CHARTER = [
-  { k: "Platform fee", v: "0%", d: "PLATFORM_FEE_BPS is a constant. Nothing routes to us." },
+  { k: "Platform fee", v: "0%", d: "PLATFORM_FEE_BPS is a constant in the verified RuneLaunchpad. Nothing routes to us.", src: true },
   { k: "Creator fee", v: "≤ 1%", d: "Set at launch, locked for the life of the market." },
   { k: "Dev buy", v: "≤ 10%", d: "Capped in the contract, disabled when a Blind Batch runs." },
   { k: "Holder rewards", v: "Merkle rounds", d: "A share of creator fees, paid by hold time with a per-wallet cap." },
@@ -106,6 +107,7 @@ export function ProtocolSection() {
               <dt className="text-[13px] text-fg-3">{c.k}</dt>
               <dd className="mt-1 font-mono text-[24px] tnum">{c.v}</dd>
               <dd className="mt-2 text-[14px] leading-[1.5] text-fg-2">{c.d}</dd>
+              {"src" in c && C ? <dd className="mt-2"><a href={`${explorerAddress(C.launchpad.address)}?tab=contract`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[12px] text-fg-3 hover:text-accent-ink">Read the source <ArrowUpRight size={12} strokeWidth={1.5} /></a></dd> : null}
             </div>
           ))}
         </dl>

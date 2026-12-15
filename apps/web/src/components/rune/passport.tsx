@@ -1,8 +1,9 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check, X } from "lucide-react";
 import { RuneTag } from "@/components/rune-tag";
 import { bitcoinTx, explorerAddress, explorerTx, network } from "@/config/networks";
 import { shortAddr, shortHash, timeAgo } from "@/lib/format";
 import { STATES, STATE_RUNE, type State } from "@/lib/lifecycle";
+import type { ReceiptProof } from "@/server/proofs";
 import type { Passport as P } from "@/server/queries";
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
@@ -18,7 +19,7 @@ const Ext = ({ href, children }: { href: string; children: React.ReactNode }) =>
 );
 
 /** The moment of the page: a carved passport card holding every proof for one artifact. */
-export function Passport({ p }: { p: P }) {
+export function Passport({ p, proof }: { p: P; proof?: ReceiptProof | null }) {
   const reached = STATES.indexOf(p.state as State);
   return (
     <article className="relative overflow-hidden rounded-[20px] border border-line-strong bg-surface">
@@ -90,6 +91,16 @@ export function Passport({ p }: { p: P }) {
             </li>
           ))}
         </ol>
+        {proof ? (
+          <div className="mt-4 rounded-[10px] border border-line bg-bg/60 px-3 py-2.5 font-mono text-[12px] leading-[1.6]">
+            <p className="flex items-center gap-2 text-fg">
+              {proof.allMatch && proof.headMatches !== false ? <Check size={14} strokeWidth={1.5} className="text-pos" /> : <X size={14} strokeWidth={1.5} className="text-neg" />}
+              {proof.allMatch ? `Replayed ${proof.steps}/${proof.steps} receipts` : "Replay diverges from the indexed receipts"}
+              {proof.headMatches ? " · head matches registry" : proof.headMatches === false ? " · head differs from registry" : ""}
+            </p>
+            <p className="mt-1 text-fg-3">keccak256(prev, id, state, data, L1 block) from the StateChanged logs, checked live against <span className="text-fg-2">artifact({p.id}).receipt</span></p>
+          </div>
+        ) : null}
       </div>
     </article>
   );

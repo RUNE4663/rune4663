@@ -9,9 +9,10 @@ import { PriceChart } from "@/components/rune/price-chart";
 import { RewardsPanel } from "@/components/rune/rewards-panel";
 import { TradeTerminal } from "@/components/rune/trade-terminal";
 import { Panel, Shell } from "@/components/ui";
-import { explorerAddress, explorerTx } from "@/config/networks";
+import { explorerAddress, explorerTx, network } from "@/config/networks";
 import { fmtEth, fmtNum, fmtPrice, fmtUnits, shortAddr, shortHash, spotPriceWei, timeAgo } from "@/lib/format";
-import { deployed } from "@/lib/contracts";
+import { C, deployed } from "@/lib/contracts";
+import { platformFeeBps, receiptProof } from "@/server/proofs";
 import { getBatch, getHolders, getMarket, getPassport, getRewardRounds, getTrades } from "@/server/queries";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export default async function RunePage({ params }: { params: Promise<{ id: strin
   if (!Number.isInteger(id) || id <= 0) notFound();
   const p = await getPassport(id);
   if (!p) notFound();
-  const [m, trades, holders, batch, rounds] = await Promise.all([getMarket(id), getTrades(id, 50), getHolders(id, 50), getBatch(id), getRewardRounds(id)]);
+  const [m, trades, holders, batch, rounds, proof, feeBps] = await Promise.all([getMarket(id), getTrades(id, 50), getHolders(id, 50), getBatch(id), getRewardRounds(id), receiptProof(network.chainId, id, p.creator, p.events), platformFeeBps()]);
 
   const curve = m ? (
     <div className="space-y-4">
@@ -45,7 +46,7 @@ export default async function RunePage({ params }: { params: Promise<{ id: strin
       <nav className="mb-6 font-mono text-[12px] text-fg-3"><Link href="/runes" className="hover:text-fg">Markets</Link> / {p.runeName}</nav>
       <div className="grid gap-6 xl:grid-cols-[400px_minmax(0,1fr)_360px]">
         <div className="order-1 space-y-6">
-          <Passport p={p} />
+          <Passport p={p} proof={proof} />
         </div>
         <div className="order-3 min-w-0 space-y-6 xl:order-2">
           {m ? (
@@ -118,7 +119,7 @@ export default async function RunePage({ params }: { params: Promise<{ id: strin
               <Panel title="Market Charter" meta="locked at launch">
                 <dl className="space-y-2 font-mono text-[13px]">
                   <div className="flex justify-between"><dt className="text-fg-3">Creator fee</dt><dd>{m.feeBps / 100}%</dd></div>
-                  <div className="flex justify-between"><dt className="text-fg-3">Platform fee</dt><dd>0%</dd></div>
+                  <div className="flex justify-between"><dt className="text-fg-3">Platform fee</dt><dd>{C ? <a href={`${explorerAddress(C.launchpad.address)}?tab=contract`} target="_blank" rel="noreferrer" title="PLATFORM_FEE_BPS, read live from RuneLaunchpad" className="hover:text-accent-ink">{feeBps ?? 0}% · PLATFORM_FEE_BPS</a> : "0%"}</dd></div>
                   <div className="flex justify-between"><dt className="text-fg-3">Holder reward share</dt><dd>{m.rewardShareBps / 100}% of fee</dd></div>
                   <div className="flex justify-between"><dt className="text-fg-3">Mode</dt><dd>{m.native ? "Native ledger" : "Mirror token"}</dd></div>
                   <div className="flex justify-between"><dt className="text-fg-3">Launch tx</dt><dd><a href={explorerTx(m.launchTx)} target="_blank" rel="noreferrer" className="hover:text-accent-ink">{shortHash(m.launchTx)}</a></dd></div>
