@@ -86,7 +86,7 @@ export function PassFlow() {
         ) : (
           <div className="flex flex-wrap gap-2">
             <Btn onClick={() => setId(newIdentity())}>Generate secret</Btn>
-            <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-5 text-[15px] font-medium transition-colors duration-150 hover:bg-raised">
+            <label className="btn btn-ghost cursor-pointer">
               <Upload size={16} strokeWidth={1.5} /> Restore backup
               <input type="file" accept="application/json" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) try { setId(importIdentity(await f.text())); } catch (er) { setMsg({ tone: "err", text: (er as Error).message }); } }} />
             </label>

@@ -7,7 +7,7 @@ const SUPPLY = 100_000_000;
 const W = 520, H = 240, PAD = 28;
 
 /** Same constant-product math as RuneLaunchpad.quoteBuy, run in the browser. */
-export function CurveSim({ virtualEth }: { virtualEth: number }) {
+export function CurveSim({ virtualEth, compact = false }: { virtualEth: number; compact?: boolean }) {
   const [eth, setEth] = useState(1.5);
   const maxEth = virtualEth * 20;
   const out = (x: number) => SUPPLY - (virtualEth * SUPPLY) / (virtualEth + x);
@@ -30,10 +30,10 @@ export function CurveSim({ virtualEth }: { virtualEth: number }) {
   const nowPrice = spot(eth);
 
   return (
-    <div className="rounded-[16px] border border-line bg-surface p-5 md:p-6">
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-[15px] font-medium">Curve simulator</p>
-        <p className="font-mono text-[12px] text-fg-3">quoteBuy · {virtualEth} ETH virtual reserve</p>
+    <div className={compact ? "" : "heat rounded-[18px] border border-line bg-surface p-5 md:p-6"}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className={compact ? "font-mono text-[12px] text-fg-3" : "text-[15px] font-medium"}>{compact ? "quoteBuy" : "Curve simulator"}</p>
+        <p className="font-mono text-[12px] text-fg-3">{virtualEth} ETH virtual reserve</p>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 w-full touch-none select-none" role="img" aria-label={`Raising ${eth} ETH sells ${Math.round((sold / SUPPLY) * 100)}% of supply`}>
         {[0.25, 0.5, 0.75, 1].map((f) => (
@@ -53,7 +53,7 @@ export function CurveSim({ virtualEth }: { virtualEth: number }) {
         <span className="sr-only">ETH raised</span>
         <input type="range" min={0.01} max={maxEth} step={0.01} value={eth} onChange={(e) => setEth(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
       </label>
-      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 font-mono text-[13px] tnum sm:grid-cols-4">
+      <dl className={`mt-4 grid grid-cols-2 gap-x-6 gap-y-3 font-mono text-[13px] tnum ${compact ? "" : "sm:grid-cols-4"}`}>
         <div><dt className="text-fg-3">ETH in</dt><dd className="mt-1 text-[15px] text-fg">{fmtNum(eth, 3)}</dd></div>
         <div><dt className="text-fg-3">Supply sold</dt><dd className="mt-1 text-[15px] text-fg">{fmtNum((sold / SUPPLY) * 100, 3)}%</dd></div>
         <div><dt className="text-fg-3">Price move</dt><dd className="mt-1 text-[15px] text-accent-ink">{fmtNum(nowPrice / startPrice, 3)}x</dd></div>

@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/runes", "/launch", "/portfolio", "/pass", "/vault", "/editions", "/developers", "/labs"];
+const PAGES = ["/", "/runes", "/launch", "/portfolio", "/pass", "/vault", "/editions", "/developers", "/labs", "/docs"];
 const DEPLOYER = "0xb58de05cc819f7b04ca611f23e4be9e4be0c23f9";
+
+// The lava gate only opens on a first visit; every test except the gate's own starts past it.
+test.beforeEach(async ({ page }, info) => {
+  if (!info.title.startsWith("gate")) await page.addInitScript(() => sessionStorage.setItem("rune4663-entered", "1"));
+});
 
 for (const path of PAGES) {
   test(`${path} renders without console errors`, async ({ page }) => {
@@ -44,4 +49,31 @@ test("theme toggle switches to dark", async ({ page }) => {
   await page.goto("/runes");
   await page.getByRole("button", { name: /theme|dark|light/i }).first().click();
   await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("gate: picking a rune dives into the landing page and stays closed after", async ({ page }) => {
+  await page.goto("/");
+  const gate = page.getByRole("dialog", { name: "Enter RUNE4663" });
+  await expect(gate).toBeVisible();
+  // The stones drift, so the pointer goes straight to the button.
+  await page.getByRole("button", { name: /Enter through Raido/ }).click({ force: true, timeout: 15_000 });
+  await expect(page.locator("html")).not.toHaveClass(/splash/, { timeout: 10_000 });
+  await expect(page.locator(".splash-root")).toBeHidden({ timeout: 10_000 });
+  await expect(page.getByRole("heading", { name: /Bitcoin Runes. Building on Robinhood Chain/ })).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveClass(/splash/);
+});
+
+test("gate: skip intro opens the landing page", async ({ page }) => {
+  await page.goto("/?intro");
+  await page.getByRole("button", { name: "Skip intro" }).click();
+  await expect(page.locator(".splash-root")).toBeHidden({ timeout: 5_000 });
+  await expect(page.getByRole("link", { name: /Launch a Rune/ }).first()).toBeVisible();
+});
+
+test("docs table of contents jumps to a section", async ({ page }) => {
+  await page.goto("/docs");
+  await page.getByRole("navigation", { name: "Docs" }).getByRole("link", { name: "Blind Batch" }).click();
+  await expect(page).toHaveURL(/#batch$/);
+  await expect(page.getByRole("heading", { name: "A fair opening with one clearing price." })).toBeInViewport();
 });

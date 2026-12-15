@@ -14,7 +14,7 @@ coverage/
 *.pem
 *secret*
 wallets.env
-docs/
+/docs/
 packages/contracts/artifacts/
 packages/contracts/cache/
 packages/contracts/typechain-types/

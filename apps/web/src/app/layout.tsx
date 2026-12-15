@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, JetBrains_Mono, Noto_Sans_Runic } from "next/font/google";
+import { Inter_Tight, JetBrains_Mono, Noto_Sans_Runic } from "next/font/google";
 import { network } from "@/config/networks";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
+import { Interactions } from "@/components/fx/interactions";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
+const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 const runic = Noto_Sans_Runic({ subsets: ["runic"], weight: "400", variable: "--font-runic", display: "swap" });
 
@@ -26,17 +27,20 @@ export const viewport: Viewport = {
 
 // Runs before paint so the stored theme never flashes; light is the default.
 const themeScript = `try{if(localStorage.getItem("rune4663-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+// First visit to the landing page opens on the lava gate; ?intro replays it.
+const splashScript = `try{var l=location;if(l.pathname==="/"&&(l.search.indexOf("intro")>-1||!sessionStorage.getItem("rune4663-entered"))&&window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("splash")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${jetbrains.variable} ${runic.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${interTight.variable} ${jetbrains.variable} ${runic.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + splashScript }} />
       </head>
       <body className="min-h-dvh bg-bg text-fg">
         <Providers>
           <SiteHeader />
           {children}
+          <Interactions />
         </Providers>
       </body>
     </html>

@@ -18,6 +18,11 @@
   --pos: #0f5f2c;
   --neg: #9b1c0c;
   --shadow: 0 10px 30px rgb(90 30 0 / 0.18);
+  --heat: rgb(236 110 21 / 0.2);
+  --heat-line: rgb(82 20 0 / 0.38);
+  --glow: rgb(70 20 0 / 0.45);
+  --spark-a: #2a0d02;
+  --spark-b: #fff1dc;
   color-scheme: light;
 }
 
@@ -36,6 +41,11 @@
   --pos: #4cc38a;
   --neg: #f0714a;
   --shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+  --heat: rgb(245 155 47 / 0.13);
+  --heat-line: rgb(247 171 82 / 0.42);
+  --glow: rgb(245 120 30 / 0.55);
+  --spark-a: #ff8a2a;
+  --spark-b: #ffd98a;
   color-scheme: dark;
 }
 
@@ -53,9 +63,9 @@
   --color-on-accent: var(--on-accent);
   --color-pos: var(--pos);
   --color-neg: var(--neg);
-  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-rune: var(--font-runic), var(--font-bricolage), serif;
+  --font-rune: var(--font-runic), var(--font-inter-tight), serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -69,7 +79,8 @@ html {
 body {
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.5;
+  font-feature-settings: "ss01", "cv11";
 }
 
 ::selection {
@@ -96,6 +107,164 @@ body {
   }
 }
 
+/* Type scale, after the reference: tight display cuts, medium weight, hierarchy from size. */
+@utility t-display {
+  font-weight: 500;
+  font-size: clamp(3.5rem, 8.4vw, 9.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+@utility t-h1 {
+  font-weight: 500;
+  font-size: clamp(2.5rem, 4.4vw, 4.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+@utility t-h2 {
+  font-weight: 500;
+  font-size: clamp(2.125rem, 3.2vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+@utility t-h3 {
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2vw, 1.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+@utility t-lead {
+  font-weight: 500;
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+/* Second beat of a display line, in the accent ink of the theme. */
+@utility t-molten {
+  color: var(--accent-ink);
+}
+@utility kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--fg-3);
+  &::before {
+    content: "";
+    width: 16px;
+    height: 1px;
+    background: var(--accent-ink);
+  }
+}
+
+/* Buttons: pills with a molten sheen that sweeps across on hover. */
+@utility btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 240ms var(--ease-out),
+    background-color 160ms,
+    border-color 160ms,
+    color 160ms;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 226 170 / 0.38) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 700ms var(--ease-out);
+  }
+  &:hover::after {
+    transform: translateX(120%);
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+@utility btn-lg {
+  height: 3.25rem;
+  padding-inline: 1.625rem;
+  font-size: 16px;
+}
+@utility btn-sm {
+  height: 2.5rem;
+  padding-inline: 1rem;
+  font-size: 14px;
+}
+@utility btn-primary {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  .dark & {
+    background-image: linear-gradient(180deg, #ffb757, #f2862a);
+  }
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px -10px var(--glow);
+  }
+}
+@utility btn-ghost {
+  border: 1px solid var(--line-strong);
+  background-color: color-mix(in oklab, var(--surface) 72%, transparent);
+  color: var(--fg);
+  backdrop-filter: blur(14px);
+  &:hover {
+    transform: translateY(-1px);
+    border-color: var(--heat-line);
+    background-color: var(--surface);
+  }
+}
+
+/* Cards that warm up under the cursor; --mx/--my come from the global pointer handler. */
+@utility heat {
+  position: relative;
+  isolation: isolate;
+  transition:
+    border-color 200ms,
+    transform 200ms var(--ease-out),
+    box-shadow 240ms var(--ease-out);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms;
+    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), var(--heat), transparent 65%);
+  }
+  &:hover {
+    border-color: var(--heat-line);
+  }
+  &:hover::before {
+    opacity: 1;
+  }
+}
+@utility lift {
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+}
+
 @layer base {
   button:not(:disabled),
   [role="button"],
@@ -116,6 +285,31 @@ body {
 }
 
 /* Theme switch: the whole page crossfades, so day and night artwork dissolve into each other. */
+html.splash body {
+  overflow: hidden;
+}
+.splash-root {
+  display: none;
+}
+html.splash .splash-root,
+.splash-root[data-phase="reveal"],
+.splash-root[data-phase="fade"] {
+  display: block;
+}
+@keyframes emerge {
+  from {
+    transform: scale(1.16);
+    filter: brightness(1.9) saturate(1.5) blur(8px);
+  }
+  to {
+    transform: none;
+    filter: none;
+  }
+}
+html.emerge main > section:first-child {
+  animation: emerge 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 :root[data-theme-switch]::view-transition-old(root),
 :root[data-theme-switch]::view-transition-new(root) {
   animation-duration: 0.9s;

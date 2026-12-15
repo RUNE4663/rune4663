@@ -28,8 +28,8 @@ function brand(base: ThemeVars, dark: boolean): ThemeVars {
       menuItemBackground: dark ? "#27242d" : "#f4caa0",
       modalBackdrop: "rgba(20,19,26,0.55)",
     },
-    fonts: { body: "var(--font-bricolage), system-ui, sans-serif" },
-    radii: { ...base.radii, actionButton: "10px", connectButton: "10px", menuButton: "10px", modal: "16px", modalMobile: "16px" },
+    fonts: { body: "var(--font-inter-tight), system-ui, sans-serif" },
+    radii: { ...base.radii, actionButton: "999px", connectButton: "999px", menuButton: "999px", modal: "16px", modalMobile: "16px" },
     shadows: { ...base.shadows, connectButton: "none", dialog: "0 24px 48px rgba(0,0,0,0.28)", profileDetailsAction: "none", selectedOption: "none", selectedWallet: "none", walletLogo: "none" },
   };
 }

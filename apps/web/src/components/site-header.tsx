@@ -16,7 +16,7 @@ const LINKS = [
   { href: "/vault", label: "Vault" },
   { href: "/editions", label: "Editions" },
   { href: "/portfolio", label: "Portfolio" },
-  { href: "/developers", label: "API" },
+  { href: "/docs", label: "Docs" },
 ];
 
 const NETWORKS = [

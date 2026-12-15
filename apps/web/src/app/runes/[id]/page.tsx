@@ -107,7 +107,7 @@ export default async function RunePage({ params }: { params: Promise<{ id: strin
           ) : (
             <Panel title="Next step">
               <p className="text-[15px] leading-[1.6] text-fg-2">This artifact is {p.state}. The market opens after the runestone verifies with {p.etch ? `${p.etch.confirmations} confirmations so far` : "its reveal txid anchored"}.</p>
-              <Link href={`/launch?id=${p.id}`} className="mt-4 inline-flex h-11 items-center rounded-[10px] bg-accent px-5 text-[15px] font-medium text-on-accent transition-[transform,background-color] duration-150 hover:bg-accent/90 active:scale-[0.97]">Continue in Launch</Link>
+              <Link href={`/launch?id=${p.id}`} className="btn btn-primary mt-4">Continue in Launch</Link>
             </Panel>
           )}
         </div>

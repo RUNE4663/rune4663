@@ -1,20 +1,30 @@
 import { Hero } from "@/components/landing/hero";
-import { CtaFooter, LaunchSection, ProtocolSection, RoadmapSection, StatStrip } from "@/components/landing/sections";
-import { getStats } from "@/server/queries";
+import { BringRune, Charter, Closing, HappeningNow, HowItWorks, Journey, ProofStrip, TopRunes } from "@/components/landing/sections";
+import { Splash } from "@/components/fx/splash-gate";
+import { getLifecycleFeed, getStats, getTrades, listMarkets } from "@/server/queries";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const stats = await getStats().catch(() => null);
+  const [stats, markets, trades, steps] = await Promise.all([
+    getStats().catch(() => null),
+    listMarkets().catch(() => []),
+    getTrades(null, 14).catch(() => []),
+    getLifecycleFeed(14).catch(() => []),
+  ]);
   return (
     <main>
       <Hero>
-        <StatStrip stats={stats} />
+        <ProofStrip stats={stats} />
       </Hero>
-      <LaunchSection />
-      <ProtocolSection />
-      <RoadmapSection />
-      <CtaFooter />
+      <TopRunes markets={markets} />
+      <HappeningNow trades={trades} steps={steps} />
+      <HowItWorks sample={markets[0] ?? null} />
+      <Journey />
+      <Charter />
+      <BringRune />
+      <Closing />
+      <Splash />
     </main>
   );
 }
