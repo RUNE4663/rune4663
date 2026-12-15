@@ -11,10 +11,11 @@ chown -R rune4663:rune4663 "$rel"
 want=$([ "$net" = mainnet ] && echo 4663 || echo 46630)
 got=$(node -e "console.log(require('$rel/indexer/deployment.json').chainId)")
 [ "$got" = "$want" ] || { echo "release chain $got does not match $net"; exit 1; }
-prev=$(readlink -f "$base/current" || true)
+prev=""; [ -L "$base/current" ] && prev=$(readlink -f "$base/current")
 set -a; . "$base/.env"; set +a
 (cd "$rel/db" && npx -y prisma@7.10.1 migrate deploy)
 ln -sfn "$rel" "$base/current"
+systemctl enable --quiet "rune4663-web@$net" "rune4663-indexer@$net"
 systemctl restart "rune4663-web@$net" "rune4663-indexer@$net"
 port=$(cut -d= -f2 "$base/ports.web")
 for i in $(seq 1 30); do

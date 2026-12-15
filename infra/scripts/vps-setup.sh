@@ -41,5 +41,6 @@ cp /tmp/rune4663-infra/systemd/*.service /etc/systemd/system/
 systemctl daemon-reload
 install -m 750 /tmp/rune4663-infra/scripts/backup.sh /opt/rune4663/backup.sh
 install -m 750 /tmp/rune4663-infra/scripts/release.sh /opt/rune4663/release.sh
+install -m 750 /tmp/rune4663-infra/scripts/ci-gate.sh /opt/rune4663/ci-gate.sh
 echo "33 3 * * * root /opt/rune4663/backup.sh testnet >> /var/log/rune4663-backup.log 2>&1" > /etc/cron.d/rune4663-backup
 echo "setup ok"
