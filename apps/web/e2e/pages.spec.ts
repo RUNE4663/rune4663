@@ -3,9 +3,13 @@ import { expect, test } from "@playwright/test";
 const PAGES = ["/", "/runes", "/launch", "/portfolio", "/pass", "/vault", "/editions", "/developers", "/labs", "/docs"];
 const DEPLOYER = "0xb58de05cc819f7b04ca611f23e4be9e4be0c23f9";
 
-// The lava gate only opens on a first visit; every test except the gate's own starts past it.
 test.beforeEach(async ({ page }, info) => {
-  if (!info.title.startsWith("gate")) await page.addInitScript(() => sessionStorage.setItem("rune4663-skip-intro", "1"));
+  // Playwright is an automated browser, so the site skips the gate for it; gate tests pose as a person.
+  if (info.title.startsWith("gate"))
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
+      Object.defineProperty(Navigator.prototype, "userAgent", { get: () => "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" });
+    });
 });
 
 for (const path of PAGES) {
@@ -73,6 +77,13 @@ test("gate: opens on every arrival, from another page or the logo on the landing
   await expect(gate).toBeVisible({ timeout: 20_000 });
   await page.reload();
   await expect(gate).toBeVisible({ timeout: 20_000 });
+});
+
+test("crawlers land straight on the page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-agent", "bot");
+  await expect(page.locator("html")).not.toHaveClass(/splash/);
+  await expect(page.getByRole("link", { name: /Launch a Rune/ }).first()).toBeVisible();
 });
 
 test("gate: skip intro opens the landing page", async ({ page }) => {

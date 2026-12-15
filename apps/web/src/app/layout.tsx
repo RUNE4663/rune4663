@@ -27,8 +27,9 @@ export const viewport: Viewport = {
 
 // Runs before paint so the stored theme never flashes; light is the default.
 const themeScript = `try{if(localStorage.getItem("rune4663-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
-// Every arrival on the landing page opens on the lava gate. Automated runs opt out with a session key; ?intro overrides it.
-const splashScript = `try{var l=location;if(l.pathname==="/"&&(l.search.indexOf("intro")>-1||!sessionStorage.getItem("rune4663-skip-intro"))&&window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("splash")}catch(e){}`;
+// Every arrival on the landing page opens on the lava gate, except for crawlers and automated browsers
+// (Larpcheck, search bots, link previews), which land straight on the page; ?intro forces it.
+const splashScript = `try{var l=location,d=document.documentElement;if(navigator.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|larpcheck|preview|scan|python|curl|wget/i.test(navigator.userAgent))d.setAttribute("data-agent","bot");if(l.pathname==="/"&&(l.search.indexOf("intro")>-1||!d.hasAttribute("data-agent"))&&window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("splash")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

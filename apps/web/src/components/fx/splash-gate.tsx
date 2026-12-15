@@ -5,18 +5,15 @@ import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const LavaSplash = dynamic(() => import("./lava-splash"), { ssr: false });
-// Set by automated runs (e2e, screenshots) so they land straight on the page.
-export const SKIP_KEY = "rune4663-skip-intro";
 const MOLTEN = "radial-gradient(circle at 50% 55%, #fff6dc 0%, #ffc15a 24%, #ff6a14 52%, #8c1e04 100%)";
 
 type Phase = "off" | "gate" | "reveal" | "fade";
 
-const canGate = () => {
-  try {
-    if (sessionStorage.getItem(SKIP_KEY) && !location.search.includes("intro")) return false;
-  } catch {}
-  return "WebGL2RenderingContext" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-};
+// Crawlers and automated browsers are marked data-agent="bot" by the head script in layout.tsx; they skip the gate.
+const canGate = () =>
+  (location.search.includes("intro") || !document.documentElement.hasAttribute("data-agent")) &&
+  "WebGL2RenderingContext" in window &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Every arrival on the landing page opens on the lava gate. On a full load a head script sets
