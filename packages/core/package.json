@@ -8,5 +8,11 @@
   "dependencies": {
     "@magiceden-oss/runestone-lib": "^1.0.2",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@bitcoinerlab/secp256k1": "1.2.0",
+    "bitcoinjs-lib": "7.0.5",
+    "ecpair": "3.0.2",
+    "tsx": "^4.23.16"
   }
 }

@@ -184,6 +184,19 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+    devDependencies:
+      '@bitcoinerlab/secp256k1':
+        specifier: 1.2.0
+        version: 1.2.0
+      bitcoinjs-lib:
+        specifier: 7.0.5
+        version: 7.0.5(typescript@5.9.3)
+      ecpair:
+        specifier: 3.0.2
+        version: 3.0.2(typescript@5.9.3)
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
 
   packages/db:
     dependencies:
@@ -5428,7 +5441,7 @@ snapshots:
 
   '@bitcoinerlab/secp256k1@1.2.0':
     dependencies:
-      '@noble/curves': 1.9.0
+      '@noble/curves': 1.9.7
 
   '@bytecodealliance/preview2-shim@0.17.0': {}
 
@@ -10114,7 +10127,7 @@ snapshots:
   ox@0.6.7(typescript@5.9.3)(zod@4.6.7):
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
-      '@noble/curves': 1.9.0
+      '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
@@ -10128,7 +10141,7 @@ snapshots:
   ox@0.6.9(typescript@5.9.3)(zod@4.6.7):
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
-      '@noble/curves': 1.9.0
+      '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
