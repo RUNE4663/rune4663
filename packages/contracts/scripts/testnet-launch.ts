@@ -9,7 +9,9 @@
  *   STEP=buy ID=1 ETH=0.0005      STEP=sell ID=1 PCT=10
  *   STEP=editions-config ID=1 BURN=1000 MAX=64      STEP=editions-mint ID=1
  *   STEP=claim ROUND=1
- *   STEP=attest ID=1 REVEAL=<reveal txid>          operator attests the premine held on Signet
+ *   STEP=attest ID=1 REVEAL=<reveal txid> [RESERVE=<base units still held>]   operator attests the Signet reserve
+ *   STEP=return ID=1 AMOUNT=<base units> BTC=tb1…   creator asks to take mirror units back to Bitcoin
+ *   STEP=fulfil RID=1 BTCTX=<Signet transfer txid>   operator burns the units once the Runes landed on Signet
  */
 import hre from "hardhat";
 import { readFileSync } from "node:fs";
@@ -109,9 +111,23 @@ if (step === "fund") {
   if (!tx.status.confirmed || outspend.spent) throw new Error("reveal not confirmed, or the premine output was spent");
   const tip = Number(await (await fetch(`${esplora}/blocks/tip/height`)).text());
   const a = (await registry.getFunction("artifact")(id)) as unknown as { supply: bigint; divisibility: bigint; token: string };
-  const reserve = BigInt(a.supply) * 10n ** BigInt(a.divisibility);
+  const reserve = process.env.RESERVE ? BigInt(process.env.RESERVE) : BigInt(a.supply) * 10n ** BigInt(a.divisibility);
   const vault = (await ethers.getContractAt("RuneMirrorVault", d.vault.proxy)).connect(deployer!);
   await send("attestReserve", vault.getFunction("attestReserve")(a.token, reserve, tip));
+} else if (step === "return") {
+  const id = BigInt(env("ID"));
+  const token = (await launchpad.getFunction("markets")(id))[1] as string;
+  const amount = BigInt(env("AMOUNT"));
+  const erc20 = (await ethers.getContractAt("RuneMirrorToken", token)).connect(creator);
+  const vault = (await ethers.getContractAt("RuneMirrorVault", d.vault.proxy)).connect(creator);
+  await send("approve", erc20.getFunction("approve")(d.vault.proxy, amount));
+  await send("requestReturn", vault.getFunction("requestReturn")(token, amount, env("BTC")));
+  console.log(`return id ${await vault.getFunction("returnCount")()}`);
+} else if (step === "fulfil") {
+  const txid = env("BTCTX");
+  if (!/^[0-9a-f]{64}$/.test(txid)) throw new Error("BTCTX must be a txid");
+  const vault = (await ethers.getContractAt("RuneMirrorVault", d.vault.proxy)).connect(deployer!);
+  await send("fulfillReturn", vault.getFunction("fulfillReturn")(BigInt(env("RID")), `0x${txid}`));
 } else {
   throw new Error(`unknown STEP ${step}`);
 }

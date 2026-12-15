@@ -41,7 +41,7 @@ export function StatStrip({ stats }: { stats: Stats }) {
 }
 
 const STEPS = [
-  { n: "01", t: "Etch it on Bitcoin", d: "Commit and reveal from your own Bitcoin wallet, or pay in ETH and let the relay escrow broadcast it. Name, divisibility and supply are fixed at the runestone." },
+  { n: "01", t: "Etch it on Bitcoin", d: "Commit and reveal from your own Bitcoin wallet. The launch page hands you the exact runestone fields. Name, divisibility and supply are fixed at the runestone." },
   { n: "02", t: "Anchor the txid", d: "Pin the reveal transaction to your Draft. The tracker decodes the runestone and counts confirmations until the name matches byte for byte." },
   { n: "03", t: "Open the curve", d: "A fixed-supply mirror clones in, the Market Charter locks, and the first ETH can buy. Optional Blind Batch keeps bots out of block one." },
 ];

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { network } from "@/config/networks";
 
 export const CONTRACT_INFO = [
-  { key: "registry", name: "RuneOriginRegistry", role: "Origin Passport records, Artifact States, ETH relay escrow", version: "V1" },
+  { key: "registry", name: "RuneOriginRegistry", role: "Origin Passport records, Artifact States, receipt chain", version: "V1" },
   { key: "launchpad", name: "RuneLaunchpad", role: "ETH bonding curves, Market Charter, anti-snipe window, Native Mode ledger", version: "V1" },
   { key: "tokenImpl", name: "RuneMirrorToken", role: "Fixed-supply mirror implementation, cloned per market", version: "V1" },
   { key: "pass", name: "RuneOriginPass", role: "Snapshot roots and nullifiers for Origin Pass", version: "V2" },

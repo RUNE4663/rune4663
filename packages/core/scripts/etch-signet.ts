@@ -134,6 +134,38 @@ async function revealCmd(name: string) {
   console.log(`reveal ${txid} (vsize ${tx.virtualSize()}, fee ${BigInt(s.commitValue) - POSTAGE} sats)`);
 }
 
+/** Sends AMOUNT base units of an etched Rune to ADDRESS with an edict; the rest stays with us via the pointer. */
+async function transfer(name: string, amount: bigint, to: string) {
+  const s = JSON.parse(readFileSync(statePath(name), "utf8"));
+  if (!s.revealTxid) throw new Error("not revealed yet");
+  const kp = key();
+  const w = wallet(kp);
+  const status = await api<{ confirmed: boolean; block_height?: number; block_hash?: string }>(`/tx/${s.revealTxid}/status`);
+  if (!status.confirmed) throw new Error("reveal not confirmed yet");
+  const txids = await api<string[]>(`/block/${status.block_hash}/txids`);
+  const runeId = { block: BigInt(status.block_height!), tx: txids.indexOf(s.revealTxid) };
+  const held = BigInt(s.held ?? s.premine);
+  if (amount <= 0n || amount > held) throw new Error(`can send 1..${held}`);
+  const [runeTx, runeVout] = (s.runeOutpoint ?? `${s.revealTxid}:1`).split(":");
+  // Rune outputs carry 546 sats; fees come from a plain BTC output so no other Rune is moved by accident.
+  const fee = (await api<Utxo[]>(`/address/${w.address}/utxo`)).find((u) => u.status.confirmed && u.value > 10_000);
+  if (!fee) throw new Error("no confirmed BTC output above 10,000 sats for fees");
+  const { encodedRunestone } = encodeRunestone({ edicts: [{ id: runeId, amount, output: 1 }], pointer: 2 });
+  const psbt = new bitcoin.Psbt({ network });
+  psbt.addInput({ hash: runeTx!, index: Number(runeVout), witnessUtxo: { script: w.output, value: POSTAGE }, tapInternalKey: w.internal });
+  psbt.addInput({ hash: fee.txid, index: fee.vout, witnessUtxo: { script: w.output, value: BigInt(fee.value) }, tapInternalKey: w.internal });
+  const txFee = (200n + BigInt(encodedRunestone.length)) * FEE_RATE;
+  psbt.addOutput({ script: Buffer.from(encodedRunestone), value: 0n });
+  psbt.addOutput({ address: to, value: POSTAGE });
+  psbt.addOutput({ address: w.address, value: POSTAGE }); // remaining runes (pointer)
+  psbt.addOutput({ address: w.address, value: POSTAGE + BigInt(fee.value) - POSTAGE * 2n - txFee });
+  psbt.signAllInputs(w.tweaked).finalizeAllInputs();
+  const tx = psbt.extractTransaction();
+  const txid = await api<string>("/tx", { method: "POST", body: tx.toHex() });
+  writeFileSync(statePath(name), JSON.stringify({ ...s, runeOutpoint: `${txid}:2`, held: (held - amount).toString() }, null, 2), { mode: 0o600 });
+  console.log(`transfer ${txid} ${amount} of ${runeId.block}:${runeId.tx} → ${to}`);
+}
+
 /** Offline: builds and signs a reveal for a throwaway key and checks it decodes to the intended etching. */
 function selfcheck() {
   const kp = ECPair.makeRandom({ network });
@@ -164,6 +196,10 @@ if (cmd === "selfcheck") {
   console.log(`confirmed=${utxos.filter((u) => u.status.confirmed).reduce((a, u) => a + u.value, 0)} pending=${utxos.filter((u) => !u.status.confirmed).reduce((a, u) => a + u.value, 0)} sats`);
 } else if (cmd === "commit") {
   await commit(args[0]!, args[1]!, Number(args[2]), BigInt(args[3]!));
+} else if (cmd === "transfer") {
+  await transfer(args[0]!, BigInt(args[1]!), args[2]!);
+} else if (cmd === "p2wpkh") {
+  console.log(bitcoin.payments.p2wpkh({ pubkey: Buffer.from(key().publicKey), network }).address);
 } else if (cmd === "reveal") {
   await revealCmd(args[0]!);
 } else {
