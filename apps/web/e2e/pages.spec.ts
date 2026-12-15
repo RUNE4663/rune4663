@@ -5,7 +5,7 @@ const DEPLOYER = "0xb58de05cc819f7b04ca611f23e4be9e4be0c23f9";
 
 // The lava gate only opens on a first visit; every test except the gate's own starts past it.
 test.beforeEach(async ({ page }, info) => {
-  if (!info.title.startsWith("gate")) await page.addInitScript(() => sessionStorage.setItem("rune4663-entered", "1"));
+  if (!info.title.startsWith("gate")) await page.addInitScript(() => sessionStorage.setItem("rune4663-skip-intro", "1"));
 });
 
 for (const path of PAGES) {
@@ -51,7 +51,7 @@ test("theme toggle switches to dark", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
 
-test("gate: picking a rune dives into the landing page and stays closed after", async ({ page }) => {
+test("gate: picking a rune dives into the landing page", async ({ page }) => {
   await page.goto("/");
   const gate = page.getByRole("dialog", { name: "Enter RUNE4663" });
   await expect(gate).toBeVisible({ timeout: 20_000 }); // the gate opens once the page hydrates
@@ -60,8 +60,19 @@ test("gate: picking a rune dives into the landing page and stays closed after", 
   await expect(page.locator("html")).not.toHaveClass(/splash/, { timeout: 10_000 });
   await expect(page.locator(".splash-root")).toBeHidden({ timeout: 10_000 });
   await expect(page.getByRole("heading", { name: /Bitcoin Runes. Building on Robinhood Chain/ })).toBeVisible();
+});
+
+test("gate: opens on every arrival, from another page or the logo on the landing page", async ({ page }) => {
+  const gate = page.getByRole("dialog", { name: "Enter RUNE4663" });
+  await page.goto("/runes");
+  await page.getByRole("link", { name: "RUNE4663 home" }).click();
+  await expect(gate).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Skip intro" }).click();
+  await expect(page.locator(".splash-root")).toBeHidden({ timeout: 5_000 });
+  await page.getByRole("link", { name: "RUNE4663 home" }).click();
+  await expect(gate).toBeVisible({ timeout: 20_000 });
   await page.reload();
-  await expect(page.locator("html")).not.toHaveClass(/splash/);
+  await expect(gate).toBeVisible({ timeout: 20_000 });
 });
 
 test("gate: skip intro opens the landing page", async ({ page }) => {

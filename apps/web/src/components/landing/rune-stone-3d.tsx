@@ -88,15 +88,15 @@ export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?
     stone.add(halo);
     scene.add(stone);
 
-    // Embers drifting up past the stone.
+    // Embers drifting slowly up past the stone, faint enough to stay behind the copy.
     const N = 70;
     const ep = new Float32Array(N * 3), speed = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       ep.set([(Math.random() - 0.5) * 4.6, -2.6 + Math.random() * 5.2, (Math.random() - 0.5) * 2.4], i * 3);
-      speed[i] = 0.18 + Math.random() * 0.4;
+      speed[i] = 0.05 + Math.random() * 0.12;
     }
     const emberGeo = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(ep, 3));
-    const emberMat = new THREE.PointsMaterial({ size: 0.07, map: dot, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85 });
+    const emberMat = new THREE.PointsMaterial({ size: 0.05, map: dot, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.3 });
     scene.add(new THREE.Points(emberGeo, emberMat));
 
     // Input: hover tilts and moves the light, horizontal drag turns (vertical stays scroll), a tap strikes the rune.
@@ -184,14 +184,14 @@ export default function RuneStone3D({ dark, onReady }: { dark: boolean; onReady?
       for (let i = 0; i < N; i++) {
         const k = i * 3;
         ep[k + 1]! += speed[i]! * dt * (1 + flare * 5);
-        ep[k]! += Math.sin(t * 0.8 + i) * dt * 0.08;
+        ep[k]! += Math.sin(t * 0.5 + i) * dt * 0.04;
         if (ep[k + 1]! > 2.7) {
           ep[k + 1] = -2.6;
           ep[k] = (Math.random() - 0.5) * 4.6;
         }
       }
       emberGeo.attributes.position!.needsUpdate = true;
-      emberMat.opacity = 0.55 + night * 0.35;
+      emberMat.opacity = 0.2 + night * 0.15 + flare * 0.4;
 
       renderer.render(scene, camera);
       if (first) {

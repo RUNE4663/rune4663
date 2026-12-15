@@ -2,17 +2,26 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const LavaSplash = dynamic(() => import("./lava-splash"), { ssr: false });
-export const ENTERED_KEY = "rune4663-entered";
+// Set by automated runs (e2e, screenshots) so they land straight on the page.
+export const SKIP_KEY = "rune4663-skip-intro";
 const MOLTEN = "radial-gradient(circle at 50% 55%, #fff6dc 0%, #ffc15a 24%, #ff6a14 52%, #8c1e04 100%)";
 
 type Phase = "off" | "gate" | "reveal" | "fade";
 
+const canGate = () => {
+  try {
+    if (sessionStorage.getItem(SKIP_KEY) && !location.search.includes("intro")) return false;
+  } catch {}
+  return "WebGL2RenderingContext" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
+
 /**
- * First visit to the landing page opens on the lava gate. A head script sets html.splash before
- * paint, so the page never flashes underneath; this component only has to take it down again.
+ * Every arrival on the landing page opens on the lava gate. On a full load a head script sets
+ * html.splash before paint; on a client navigation (or the header logo clicked on this page)
+ * it is set here, before paint as well, so the page never flashes underneath.
  */
 export function Splash() {
   const [phase, setPhase] = useState<Phase>("off");
@@ -22,14 +31,28 @@ export function Splash() {
   const veil = useRef<HTMLDivElement>(null);
   const html = () => document.documentElement;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!html().classList.contains("splash") && canGate()) html().classList.add("splash");
     if (html().classList.contains("splash")) setPhase("gate");
+    // Leaving mid-gate (the back button) must not keep the next page locked.
+    return () => html().classList.remove("splash", "emerge");
+  }, []);
+
+  // The header logo on the landing page itself replays the gate.
+  useEffect(() => {
+    const replay = () => {
+      if (!canGate() || html().classList.contains("splash")) return;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      html().classList.add("splash");
+      setReady(false);
+      setDiving(false);
+      setPhase("gate");
+    };
+    window.addEventListener("rune:intro", replay);
+    return () => window.removeEventListener("rune:intro", replay);
   }, []);
 
   const done = useCallback(() => {
-    try {
-      sessionStorage.setItem(ENTERED_KEY, "1");
-    } catch {}
     html().classList.remove("splash");
   }, []);
 

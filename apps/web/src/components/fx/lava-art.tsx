@@ -6,6 +6,7 @@ import { useDarkMode } from "@/components/providers";
 // One mask drives both artworks (they share a composition): R = lava, G = smoke, B = crater plume.
 const MASK = "/artwork-mask.webp";
 const LOOP = 5; // seconds; every motion below repeats exactly on this beat
+const EMBER_LOOP = 20; // embers drift up on their own slower cycle (a quarter screen per beat), so they stay in the background
 
 const VERT = `#version 300 es
 in vec2 a;
@@ -16,7 +17,7 @@ const FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D uDay, uNight, uMask;
 uniform vec2 uRes, uImg, uFocus, uMouse;
-uniform float uLoop, uMix, uHeat, uErupt;
+uniform float uLoop, uMix, uHeat, uErupt, uEmber;
 uniform vec4 uRipple; // x, y, age, strength
 in vec2 vUv;
 out vec4 o;
@@ -58,7 +59,7 @@ vec3 embers(vec2 uv, float ph, float aspect) {
     if (h > 0.84) {
       vec2 j = (vec2(hash(id + 1.7), hash(id + 3.1)) - 0.5) * 0.6;
       float tw = 0.6 + 0.4 * sin(ph * TAU * 4.0 + h * 40.0);
-      c += mix(vec3(1.0, 0.42, 0.1), vec3(1.0, 0.82, 0.45), hash(id + 9.0)) * smoothstep(0.09, 0.0, length(f - j)) * tw * (1.0 - fl * 0.2);
+      c += mix(vec3(1.0, 0.42, 0.1), vec3(1.0, 0.82, 0.45), hash(id + 9.0)) * smoothstep(0.07, 0.0, length(f - j)) * tw * (1.0 - fl * 0.2);
     }
   }
   return c * smoothstep(0.15, 0.7, uv.x);
@@ -145,7 +146,7 @@ void main() {
     col = mix(col, sc, dens * 0.88);
   }
 
-  col += embers(vUv, ph, aspect) * (0.5 + 0.5 * uMix) * (1.0 + uErupt * 2.0);
+  col += embers(vUv, uEmber, aspect) * (0.2 + 0.2 * uMix) * (1.0 + uErupt * 2.0);
   o = vec4(col, 1.0);
 }`;
 
@@ -287,6 +288,7 @@ export default function LavaArt({ focus, day, night }: { focus: [number, number]
       gl.uniform2f(u("uRes"), canvas.width, canvas.height);
       gl.uniform2f(u("uMouse"), mouse.x, mouse.y);
       gl.uniform1f(u("uLoop"), (((now - start) / 1000) % LOOP));
+      gl.uniform1f(u("uEmber"), (((now - start) / 1000) % EMBER_LOOP) / EMBER_LOOP);
       gl.uniform1f(u("uMix"), mix);
       gl.uniform1f(u("uHeat"), mouse.heat);
       gl.uniform1f(u("uErupt"), erupt);

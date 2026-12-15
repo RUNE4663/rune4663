@@ -90,11 +90,13 @@ export function noise(x: number, y: number) {
   return (1 - w) * ((1 - u) * h(xi, yi) + u * h(xi + 1, yi)) + w * ((1 - u) * h(xi, yi + 1) + u * h(xi + 1, yi + 1));
 }
 
-/** Painted sandstone: warm mottling, fine grain and hairline cracks, plus a matching bump map. */
+/** Painted sandstone: warm mottling, fine grain and hairline cracks, plus a matching bump map and a glow map of the cracks. */
 export function stoneTextures(size = 1024) {
-  const color = document.createElement("canvas"), bump = document.createElement("canvas");
-  color.width = color.height = bump.width = bump.height = size;
-  const cc = color.getContext("2d")!, bc = bump.getContext("2d")!;
+  const color = document.createElement("canvas"), bump = document.createElement("canvas"), heat = document.createElement("canvas");
+  color.width = color.height = bump.width = bump.height = heat.width = heat.height = size;
+  const cc = color.getContext("2d")!, bc = bump.getContext("2d")!, hc = heat.getContext("2d")!;
+  hc.fillStyle = "#000";
+  hc.fillRect(0, 0, size, size);
   const ci = cc.createImageData(size, size), bi = bc.createImageData(size, size);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -128,6 +130,7 @@ export function stoneTextures(size = 1024) {
       [cc, "rgba(255,214,150,0.45)", w * 0.7, 1.4],
       [cc, "rgba(110,40,4,0.85)", w, 0],
       [bc, "rgb(20,20,20)", w * 2.2, 0],
+      [hc, "rgb(255,255,255)", w * 0.9, 0],
     ] as const) {
       ctx.strokeStyle = style;
       ctx.lineWidth = lw;
@@ -144,7 +147,7 @@ export function stoneTextures(size = 1024) {
   const map = new THREE.CanvasTexture(color);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
-  return { map, bump: new THREE.CanvasTexture(bump) };
+  return { map, bump: new THREE.CanvasTexture(bump), glow: new THREE.CanvasTexture(heat) };
 }
 
 export function dotTexture() {

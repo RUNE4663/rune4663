@@ -3,6 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { STATE_RUNE, STATES } from "@/lib/lifecycle";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { FACE, RIM, Z, cap, chip, dotTexture, inset, loft, stoneTextures } from "./stone-geo";
 
 export const STONES = [
@@ -22,7 +27,9 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
-// Molten rock seen from above: domain-warped flow under a cracked crust of cooling plates.
+// A lava lake at night, seen from above, in linear HDR so bloom can find the heat: black basalt rafts
+// with rough grain, lit by a dim sky and by the glow leaking from below; molten channels between them
+// that run hottest in the middle and flow; open pools with a cooling skin; smoke drifting over it all.
 const FRAG = /* glsl */ `
 precision highp float;
 varying vec2 vP;
@@ -62,11 +69,12 @@ vec2 cells(vec2 p, float t) {
   }
   return vec2(sqrt(md), bd);
 }
-vec3 ramp(float h) {
-  vec3 c = mix(vec3(0.05, 0.018, 0.012), vec3(0.32, 0.05, 0.015), smoothstep(0.0, 0.3, h));
-  c = mix(c, vec3(0.86, 0.2, 0.03), smoothstep(0.25, 0.55, h));
-  c = mix(c, vec3(1.0, 0.52, 0.1), smoothstep(0.5, 0.8, h));
-  return mix(c, vec3(1.0, 0.92, 0.7), smoothstep(0.82, 1.05, h));
+// Incandescence: dull red, orange, yellow, then white-hot, brighter than 1 so it blooms.
+vec3 molten(float t) {
+  vec3 c = vec3(0.32, 0.02, 0.003) * smoothstep(0.0, 0.25, t);
+  c = mix(c, vec3(1.5, 0.24, 0.015), smoothstep(0.2, 0.55, t));
+  c = mix(c, vec3(3.0, 1.05, 0.12), smoothstep(0.5, 0.85, t));
+  return mix(c, vec3(4.6, 3.1, 1.25), smoothstep(0.85, 1.3, t));
 }
 
 void main() {
@@ -78,38 +86,93 @@ void main() {
   float sw = uDive * 2.4 / (dd + 0.35);
   p = uDivePos + mat2(cos(sw), -sin(sw), sin(sw), cos(sw)) * dv * (1.0 - 0.35 * uDive);
 
-  vec2 q = vec2(fbm(p * 0.32 + vec2(0.0, t * 0.05)), fbm(p * 0.32 + vec2(5.2, 1.3) - t * 0.04));
-  vec2 r = vec2(fbm(p * 0.32 + 3.2 * q + vec2(1.7, 9.2) + t * 0.03), fbm(p * 0.32 + 3.2 * q + vec2(8.3, 2.8) - t * 0.025));
-  float f = fbm(p * 0.32 + 3.6 * r);
+  // Slow convection under the crust decides where the melt pushes through.
+  vec2 q = vec2(fbm(p * 0.22 + vec2(0.0, t * 0.03)), fbm(p * 0.22 + vec2(5.2, 1.3) - t * 0.025));
+  vec2 r = vec2(fbm(p * 0.22 + 3.0 * q + vec2(1.7, 9.2) + t * 0.02), fbm(p * 0.22 + 3.0 * q + vec2(8.3, 2.8) - t * 0.015));
+  float f = fbm(p * 0.22 + 3.4 * r);
 
-  vec2 c = cells(p * 0.85 + r * 1.1, t * 0.18);
-  float crack = 1.0 - smoothstep(0.0, 0.05 + 0.12 * f, c.y);
-  float plate = smoothstep(0.1, 0.55, c.x);
-  float heat = smoothstep(0.42, 0.9, f) * 0.9;
-  heat = max(heat, crack * (0.5 + 0.6 * f));
-  heat *= 1.0 - 0.35 * plate * (1.0 - heat);
+  // Rafts of crust at two scales: big plates, and the fractures inside them.
+  vec2 wp = p + r * 0.9 + (vec2(vnoise(p * 4.3), vnoise(p * 4.3 + 17.0)) - 0.5) * 0.09; // jagged, not geometric
+  vec2 big = cells(wp * 0.75, t * 0.06);
+  vec2 small = cells(wp * 2.1 + 7.3, t * 0.05);
+  float width = (0.01 + 0.12 * smoothstep(0.35, 0.8, f)) * (0.35 + 1.3 * vnoise(wp * 1.7)) + 0.01 * vnoise(wp * 9.0);
+  float gap = smoothstep(width, width * 0.35, big.y);
+  float hair = smoothstep(0.02, 0.0, small.y) * smoothstep(0.3, 0.65, f);
+  float open = smoothstep(0.64, 0.86, f);
 
-  // Stones push rings through the melt; a hovered stone heats the pool under it.
+  // Crust: domed plates with grain; a dim sky light from the upper left, and the glow from the nearest crack.
+  float grain = fbm(p * 6.0) * 0.6 + vnoise(p * 31.0) * 0.4;
+  float hgt = smoothstep(0.0, 0.3, big.y) * 0.5 + smoothstep(0.0, 0.12, small.y) * 0.15 + grain * 0.22;
+  vec2 slope = vec2(dFdx(hgt) / max(abs(dFdx(p.x)), 1e-4), dFdy(hgt) / max(abs(dFdy(p.y)), 1e-4));
+  vec3 n = normalize(vec3(-slope * 0.12, 1.0));
+  vec3 L = normalize(vec3(-0.5, 0.55, 0.7));
+  float diff = max(dot(n, L), 0.0);
+  float spec = pow(max(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0), 28.0);
+  float leak = exp(-big.y * 16.0) * (0.25 + f) + hair * 0.25;
+  vec3 rock = vec3(0.03, 0.024, 0.022) * (0.55 + 0.9 * grain);
+  vec3 col = rock * (0.12 + 1.1 * diff) + vec3(0.5, 0.05, 0.006) * leak * (0.45 + 0.55 * diff) + vec3(0.55, 0.5, 0.46) * spec * 0.06;
+
+  // Molten channels, hottest along the middle, with melt sliding through them.
+  float flow = fbm(p * 1.4 + r * 2.0 - vec2(0.0, t * 0.22));
+  float dm = length(vP - uMouse);
+  float warm = exp(-dm * dm * 1.2);
+  float mid = 1.0 - clamp(big.y / max(width, 1e-3), 0.0, 1.0);
+  // Hairline cracks in cold crust glow dull red; only wide channels over hot melt reach yellow and white.
+  vec3 channel = molten((0.3 + 0.75 * mid) * (0.5 + 0.65 * smoothstep(0.3, 0.85, f)) * (0.85 + 0.3 * flow) * (1.0 + 0.3 * warm));
+  // Open pools: bright melt under a dark, torn skin that drifts with the flow.
+  float skin = smoothstep(0.42, 0.68, fbm(p * 2.4 + r * 3.0 - vec2(t * 0.06, t * 0.1)));
+  vec3 pool = mix(molten(0.5 + 0.35 * flow), rock * 0.6 + vec3(0.25, 0.025, 0.004) * (1.0 - skin), skin * 0.9);
+  col = mix(col, pool, open);
+  col = mix(col, channel, gap);
+  col += molten(0.35 + 0.2 * flow) * hair * 0.35;
+  col += molten(0.5) * warm * 0.12;
+
+  // Melt pools around each stone, hotter under the one in hand, with rings pushed out through it.
   for (int i = 0; i < 7; i++) {
     vec4 s = uStone[i];
     float d = length(vP - s.xy);
-    float wave = sin(d * 10.0 - t * 2.6 + float(i)) * exp(-d * 1.6) * smoothstep(0.35, 0.7, d);
-    heat += wave * (0.07 + 0.12 * s.w) + exp(-d * d * 1.6) * (0.08 + 0.55 * s.w);
-    heat -= exp(-d * d * 9.0) * 0.25 * (1.0 - s.w);
+    float wave = max(sin(d * 10.0 - t * 2.6 + float(i)), 0.0) * exp(-d * 1.8) * smoothstep(0.4, 0.75, d);
+    col += molten(0.62) * (exp(-d * d * 5.0) * (0.12 + 0.5 * s.w) + wave * (0.04 + 0.1 * s.w));
   }
-  float dm = length(vP - uMouse);
-  heat += exp(-dm * dm * 1.2) * 0.32 + sin(dm * 12.0 - t * 4.0) * exp(-dm * 2.2) * 0.06;
   float age = t - uBurst.z;
-  float db = length(vP - uBurst.xy);
-  heat += smoothstep(0.35, 0.0, abs(db - age * 3.2)) * exp(-age * 1.6) * 0.8;
+  col += molten(0.85) * smoothstep(0.35, 0.0, abs(length(vP - uBurst.xy) - age * 3.2)) * exp(-age * 1.6) * 0.7;
 
-  heat = heat * (0.25 + 0.75 * uIntro) + uDive * (0.9 + 1.6 * exp(-dd * dd * 0.6));
-  vec3 col = ramp(clamp(heat, 0.0, 1.1));
-  col += vec3(1.0, 0.45, 0.1) * pow(max(heat - 0.8, 0.0), 2.0) * 0.6;
-  // Darker toward the far edge of the pool so the stones carry the eye.
-  col *= 1.0 - 0.45 * smoothstep(4.0, 11.0, length(vP));
+  // Smoke rolling across, lit red from underneath.
+  float smoke = smoothstep(0.48, 0.85, fbm(p * 0.13 + vec2(t * 0.022, -t * 0.017)));
+  col = mix(col, vec3(0.025, 0.016, 0.014) + vec3(0.22, 0.035, 0.008) * (0.3 + f), smoke * 0.6);
+
+  col *= 0.15 + 0.85 * uIntro;
+  col += molten(0.85 + 0.5 * exp(-dd * dd * 0.6)) * uDive * (0.45 + 1.3 * exp(-dd * dd * 0.6));
+  // Toward the far shore the lake sinks into smoke and dark, so it reads as distance.
+  float far = smoothstep(2.0, 12.0, vP.y) + 0.5 * smoothstep(7.0, 14.0, abs(vP.x));
+  col = mix(col, vec3(0.03, 0.008, 0.004) + vec3(0.12, 0.02, 0.004) * f, clamp(far, 0.0, 0.92));
   gl_FragColor = vec4(col, 1.0);
 }`;
+
+// Heat shimmer over the hot parts of the frame, a vignette and a little film grain.
+const HAZE = {
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+  vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform float uTime;
+    varying vec2 vUv;
+    float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    float n(vec2 p) {
+      vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h(i), h(i + vec2(1, 0)), u.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), u.x), u.y);
+    }
+    void main() {
+      vec3 base = texture2D(tDiffuse, vUv).rgb;
+      float hot = clamp(dot(base, vec3(0.4, 0.4, 0.2)), 0.0, 1.5);
+      vec2 g = vUv * vec2(16.0, 9.0);
+      vec2 off = vec2(n(g + vec2(0.0, -uTime * 1.5)), n(g + vec2(5.1, -uTime * 1.3))) - 0.5;
+      vec3 c = texture2D(tDiffuse, vUv + off * 0.005 * (0.25 + hot)).rgb;
+      c *= mix(0.5, 1.0, smoothstep(1.15, 0.3, length((vUv - 0.5) * vec2(1.25, 1.0)) * 1.4));
+      c += (h(vUv * 917.0 + fract(uTime * 7.0) * 61.0) - 0.5) * 0.018;
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+};
 
 function glyphTexture(glyph: string, family: string) {
   const c = document.createElement("canvas");
@@ -153,14 +216,15 @@ export default function LavaSplash({ onDived, onReady, onPick }: { onDived: (x: 
     let dead = false;
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
     renderer.domElement.className = "absolute inset-0 size-full opacity-0 transition-opacity duration-1000";
     el.prepend(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#0c0503");
     const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
-    const C0 = new THREE.Vector3(0, -2.4, 12.5);
+    const C0 = new THREE.Vector3(0, -6.2, 10.6); // tilted, so the lake runs away to a horizon
     camera.position.copy(C0);
     const look = new THREE.Vector3();
     camera.lookAt(look);
@@ -177,9 +241,8 @@ export default function LavaSplash({ onDived, onReady, onPick }: { onDived: (x: 
         uStone: { value: Array.from({ length: 7 }, () => new THREE.Vector4(99, 99, 0, 0)) },
         uBurst: { value: new THREE.Vector3(0, 0, -99) },
       },
-      toneMapped: false,
     });
-    const lava = new THREE.Mesh(new THREE.PlaneGeometry(44, 34, 1, 1), lavaMat);
+    const lava = new THREE.Mesh(new THREE.PlaneGeometry(60, 50, 1, 1).translate(0, 8, 0), lavaMat);
     scene.add(lava);
 
     // One stone body shared by all seven; each gets its own glowing glyph on top.
@@ -187,10 +250,12 @@ export default function LavaSplash({ onDived, onReady, onPick }: { onDived: (x: 
     const bodyGeo = loft([[face, Z], [outer, Z - RIM], [outer, -(Z - RIM)], [face, -Z]]);
     const topGeo = cap(face, [], Z);
     const glyphGeo = new THREE.PlaneGeometry(1.7, 1.7).translate(0, 0, Z + 0.006);
-    const { map, bump } = stoneTextures(512);
-    const stoneMat = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.4, roughness: 0.85, side: THREE.DoubleSide });
-    const hemi = new THREE.HemisphereLight("#ffd2a6", "#ff5a12", 1.25);
-    const key = new THREE.DirectionalLight("#fff0dc", 1.6);
+    // Carved sandstone, heated: its cracks glow, the sides catch the lake, the tops only a dim sky.
+    const { map, bump, glow } = stoneTextures(512);
+    const stoneMat = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 2.4, roughness: 0.95, emissiveMap: glow, emissive: new THREE.Color("#ff5a10"), emissiveIntensity: 0.55, side: THREE.DoubleSide });
+    const hemi = new THREE.HemisphereLight("#6e5444", "#ff4a0a", 0.85);
+    hemi.position.set(0, 0, 1); // the lake is the xy plane, so "up" is +z
+    const key = new THREE.DirectionalLight("#ffe2c0", 1.9);
     key.position.set(-4, 5, 9);
     const hoverLight = new THREE.PointLight("#ffb060", 0, 4, 2);
     scene.add(hemi, key, hoverLight);
@@ -228,30 +293,47 @@ export default function LavaSplash({ onDived, onReady, onPick }: { onDived: (x: 
     for (let i = 0; i < N; i++) reseed(i);
     const sparkGeo = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(sp, 3));
     const dot = dotTexture();
-    const sparkMat = new THREE.PointsMaterial({ size: 0.09, map: dot, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const sparkMat = new THREE.PointsMaterial({ size: 0.07, map: dot, color: new THREE.Color(2.6, 1.3, 0.5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     scene.add(new THREE.Points(sparkGeo, sparkMat));
 
-    let W = 1, H = 1, halfW = 1, halfH = 1;
+    // Bloom on anything brighter than white, then shimmer, vignette and grain; tone mapping comes last.
+    const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.4, 1.0);
+    const haze = new ShaderPass(HAZE);
+    const output = new OutputPass();
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(bloom);
+    composer.addPass(haze);
+    composer.addPass(output);
+
+    let W = 1, H = 1;
+    let dive: { i: number; at: number; from: THREE.Vector3 } | null = null;
+    // Pointer on the lake, found by casting onto the z = 0 plane.
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
     const fit = () => {
       W = el.clientWidth;
       H = el.clientHeight;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, W * H > 2_000_000 ? 1 : 1.5));
+      const pr = Math.min(window.devicePixelRatio, W * H > 2_000_000 ? 1 : 1.5);
+      renderer.setPixelRatio(pr);
       renderer.setSize(W, H, false);
+      composer.setPixelRatio(pr);
+      composer.setSize(W, H);
       camera.aspect = W / H;
       camera.fov = W / H < 0.8 ? 52 : 40;
       camera.updateProjectionMatrix();
-      const dist = C0.length();
-      halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist * 0.92;
-      halfW = halfH * camera.aspect;
+      // Each stone sits where its screen spot meets the lake, so the tilted view keeps the layout.
+      if (dive) return;
+      camera.updateMatrixWorld();
       const layout = W / H < 0.8 ? TALL : WIDE;
-      stones.forEach((s, i) => s.home.set(layout[i]![0]! * halfW, layout[i]![1]! * halfH + 0.25));
+      stones.forEach((s, i) => {
+        ray.setFromCamera(ndc.set(layout[i]![0]! * 0.92, layout[i]![1]! * 0.92 + 0.05), camera);
+        if (ray.ray.intersectPlane(plane, hit)) s.home.set(hit.x, hit.y);
+      });
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
 
-    // Pointer on the lake, found by casting onto the z = 0 plane.
-    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
     const toLake = (cx: number, cy: number) => {
       const r = el.getBoundingClientRect();
       ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
@@ -271,7 +353,6 @@ export default function LavaSplash({ onDived, onReady, onPick }: { onDived: (x: 
 
     const clock = new THREE.Clock();
     let hoverIdx = -1;
-    let dive: { i: number; at: number; from: THREE.Vector3 } | null = null;
     let dived = false;
     api.current = {
       hover: (i) => (hoverIdx = i),
@@ -295,6 +376,7 @@ export default function LavaSplash({ onDived, onReady, onPick }: { onDived: (x: 
       last = t;
       const intro = ease(clamp01(t / 1.6));
       lavaMat.uniforms.uTime!.value = t + 40;
+      haze.uniforms.uTime!.value = t;
       lavaMat.uniforms.uIntro!.value = intro;
 
       const k = dive ? clamp01((t - dive.at) / 1.75) : 0;
@@ -356,7 +438,7 @@ export default function LavaSplash({ onDived, onReady, onPick }: { onDived: (x: 
         }
       }
       camera.lookAt(look);
-      renderer.render(scene, camera);
+      composer.render(dt);
       if (first) {
         first = false;
         renderer.domElement.style.opacity = "1";
@@ -375,7 +457,9 @@ export default function LavaSplash({ onDived, onReady, onPick }: { onDived: (x: 
       [lava.geometry, bodyGeo, topGeo, glyphGeo, sparkGeo].forEach((g) => g.dispose());
       [lavaMat, stoneMat, sparkMat, ...glyphMats].forEach((m) => m.dispose());
       glyphMats.forEach((m) => m.map?.dispose());
-      [map, bump, dot].forEach((t) => t.dispose());
+      [map, bump, glow, dot].forEach((t) => t.dispose());
+      [bloom, haze, output].forEach((pass) => pass.dispose());
+      composer.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();
