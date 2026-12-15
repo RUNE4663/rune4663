@@ -83,7 +83,7 @@ export function LaunchFlow() {
           )}
         </Step>
         <Step n={2} title="Etch on Bitcoin" hint="pay in ETH and the relayer etches it, or etch from your own Bitcoin wallet" done={stateIdx >= 1} active={stateIdx === 0 && Boolean(address)}>{p ? <EtchStep p={p} onDone={() => passport.refetch()} /> : null}</Step>
-        <Step n={3} title="Verification" hint={`runestone decoded, name matched, ${network.bitcoinConfirmations} confirmations → verify`} done={stateIdx >= 2} active={stateIdx === 1}>{p ? <VerifyStep p={p} /> : null}</Step>
+        <Step n={3} title="Verification" hint={`runestone decoded, name matched, ${network.bitcoinConfirmations} ${network.bitcoinConfirmations === 1 ? "confirmation" : "confirmations"} → verify`} done={stateIdx >= 2} active={stateIdx === 1}>{p ? <VerifyStep p={p} /> : null}</Step>
         <Step n={4} title="Open the market" hint="lock the Charter, optional Blind Batch or dev buy → launch" done={stateIdx >= 3} active={stateIdx === 2 && Boolean(address)}>{p ? <OpenStep p={p} onDone={() => router.push(`/runes/${p.id}`)} /> : null}</Step>
       </ol>
       <aside className="space-y-4">

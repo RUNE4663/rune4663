@@ -66,7 +66,7 @@ const ROADMAP = [
 ];
 
 const FAQ = [
-  ["Do I need a Bitcoin wallet?", "To etch a new Rune, yes: the commit and reveal are Bitcoin transactions you sign yourself. To trade markets that are already open, an EVM wallet on Robinhood Chain is all you need."],
+  ["Do I need a Bitcoin wallet?", "No. Pay the etch in ETH and the RUNE4663 relayer signs the commit and reveal on Bitcoin, then anchors your Draft with fulfillRelay. Already run ord or UniSat? Etch it yourself and paste the reveal txid. Trading only ever needs an EVM wallet on Robinhood Chain."],
   ["What does RUNE4663 charge?", "Nothing. PLATFORM_FEE_BPS is 0 in the launchpad contract. You pay Robinhood Chain gas, your Bitcoin etching fee, and the creator fee each market sets at launch, capped at 1%."],
   ["Can a creator change the fee later?", "No. The Market Charter is written once at launch and the contract has no setter for it."],
   ["What is a mirror?", "An ERC-20 on Robinhood Chain whose supply equals the etched Rune's supply times its divisibility. It trades on the curve and burns when units return to Bitcoin through the Mirror Vault."],
@@ -93,8 +93,8 @@ export default function Docs() {
             <ol className="space-y-3">
               {[
                 ["Draft", "Write the name, ticker, divisibility, supply and art to RuneOriginRegistry from your EVM wallet."],
-                ["Etch", "Sign the commit and reveal from your Bitcoin wallet. The launch page hands you the exact runestone fields."],
-                ["Anchor", `Pin the reveal txid to the Draft. The tracker decodes the runestone and waits for ${n} ${n === 1 ? "confirmation" : "confirmations"}.`],
+                ["Etch", "Pay one ETH quote with requestRelay and the relayer etches the commit and reveal, or sign them from your own Bitcoin wallet with the fields the launch page hands you."],
+                ["Anchor", `fulfillRelay pins the reveal txid for you, or anchor your own. The tracker decodes the runestone and waits for ${n} ${n === 1 ? "confirmation" : "confirmations"}.`],
                 ["Open", "Pick the Market Charter and launch. The mirror clones in and the curve takes its first ETH."],
               ].map(([k, v], i) => (
                 <li key={k} className="heat flex gap-4 rounded-[16px] glass p-4">

@@ -236,11 +236,11 @@ export function HowItWorks({ sample }: { sample: MarketView | null }) {
                     <div key={k} className="flex justify-between gap-4"><dt className="text-fg-3">{k}</dt><dd className="truncate">{v}</dd></div>
                   ))}
                 </dl>
-                <div className="mt-4 rounded-full bg-accent py-2 text-center text-[13px] font-semibold text-on-accent">Sign the reveal</div>
+                <div className="mt-4 rounded-full bg-accent py-2 text-center text-[13px] font-semibold text-on-accent">Pay in ETH, etch on Bitcoin</div>
               </div>
             }
           >
-            Commit and reveal from your own Bitcoin wallet. The launch page hands you the exact runestone fields. Name, divisibility and supply are fixed at the runestone.
+            Pay one ETH quote and the RUNE4663 relayer runs the commit and reveal on Bitcoin for you. Rather sign it yourself? The launch page hands you the exact runestone fields. Name, divisibility and supply are fixed at the runestone.
           </Row>
           <Row
             n="02"

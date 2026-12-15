@@ -9,7 +9,7 @@ export default function LaunchPage() {
   return (
     <Shell>
       <PageHead kicker="Launch" title="From runestone to open market in four moves">
-        Your Bitcoin wallet etches. Your EVM wallet signs the Draft, the anchor and the launch. The tracker does the waiting.
+        Launch with ETH. One quote pays the Bitcoin etch, the relayer carves the runestone, and your Draft anchors itself. Already run ord or UniSat? Etch it yourself. 0% platform fees either way.
       </PageHead>
       <Suspense>
         <LaunchFlow />
