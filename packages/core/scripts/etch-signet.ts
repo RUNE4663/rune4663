@@ -74,8 +74,13 @@ async function commit(name: string, symbol: string, divisibility: number, premin
 
   const revealVsize = 200n + BigInt(encodedRunestone.length);
   const commitValue = POSTAGE + revealVsize * FEE_RATE;
-  // Unconfirmed change is fine to chain on: the reveal waits for the commit to be 6 deep anyway.
-  const utxos = await api<Utxo[]>(`/address/${w.address}/utxo`);
+  // Unconfirmed outputs are only safe when we made them (our own change). A third party, such as a faucet,
+  // can replace its payment with RBF and orphan every commit chained on it.
+  const utxos: Utxo[] = [];
+  for (const u of await api<Utxo[]>(`/address/${w.address}/utxo`)) {
+    if (u.status.confirmed) utxos.push(u);
+    else if ((await api<{ vin: { prevout: { scriptpubkey_address?: string } }[] }>(`/tx/${u.txid}`)).vin.every((i) => i.prevout.scriptpubkey_address === w.address)) utxos.push(u);
+  }
   const psbt = new bitcoin.Psbt({ network });
   let inValue = 0n;
   for (const u of utxos) {
