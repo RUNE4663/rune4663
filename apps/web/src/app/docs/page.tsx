@@ -8,6 +8,9 @@ import { STATES, STATE_RUNE } from "@/lib/lifecycle";
 import { DocNav } from "./doc-nav";
 import { Switchboard } from "./switchboard";
 
+// The pause board reads chain state on each request.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Docs",
   description: "How RUNE4663 works: etching, the Origin Passport, the ETH curve, Market Charter, Blind Batch, Origin Pass, Mirror Vault, rewards and the contracts behind them.",
