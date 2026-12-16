@@ -56,9 +56,14 @@ export function Hero({ children, ca }: { children?: React.ReactNode; ca?: string
             className="-ml-[2vw] h-auto w-[62vw] min-w-0 drop-shadow-[0_10px_24px_rgb(60_18_0/0.45)] md:-ml-[1.5%] md:w-[clamp(484px,48.4vw,920px)] dark:drop-shadow-[0_10px_40px_rgb(245_120_30/0.25)]"
           />
         </motion.div>
-        <p className={`pointer-events-none -mt-2 mb-6 text-center font-mono text-[12px] text-fg-2 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
-          Drag the stone · tap it to wake the volcano
-        </p>
+        {/* Once the token is live its contract address takes the hint's place under the logo. */}
+        {ca ? (
+          <div className="-mt-2 mb-6 flex justify-center"><TokenCa ca={ca} /></div>
+        ) : (
+          <p className={`pointer-events-none -mt-2 mb-6 text-center font-mono text-[12px] text-fg-2 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
+            Drag the stone · tap it to wake the volcano
+          </p>
+        )}
 
         <div className="flex flex-wrap items-end justify-between gap-6 pb-8">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15, ease: EASE }} className="min-w-0 max-w-full">
@@ -67,7 +72,6 @@ export function Hero({ children, ca }: { children?: React.ReactNode; ca?: string
             </p>
             <h1 className="t-lead mt-4 max-w-[15em] text-balance">Bitcoin Runes. Building on Robinhood Chain.</h1>
             <p className="mt-3 text-[16px] text-fg-2">Launch with ETH. 0% platform fees.</p>
-            {ca ? <TokenCa ca={ca} /> : null}
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25, ease: EASE }} className="flex flex-wrap gap-3">
             <Link href="/launch" className="btn btn-primary btn-lg group">
@@ -87,7 +91,7 @@ function TokenCa({ ca }: { ca: string }) {
   const [ok, setOk] = useState(false);
   const copy = () => { navigator.clipboard.writeText(ca); setOk(true); setTimeout(() => setOk(false), 1400); };
   return (
-    <div className="glass mt-5 inline-flex max-w-full items-center gap-1 rounded-full p-1 pl-4 font-mono text-[13px]">
+    <div className="glass inline-flex max-w-full items-center gap-1 rounded-full p-1 pl-4 font-mono text-[13px]">
       <span className="shrink-0 text-accent-ink">$RUNE4663 CA</span>
       <button type="button" onClick={copy} aria-label={`Copy contract address ${ca}`} className="lift inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-fg transition-colors duration-150 hover:bg-accent/15">
         <span className="truncate">{ca}</span>
