@@ -1,0 +1,20 @@
+{
+  "measuredAt": "2026-12-16",
+  "machine": "Apple M1 Pro, Node 24.22.2, snarkjs 0.7.5",
+  "scheme": "Groth16 · BN254",
+  "constraints": 9355,
+  "treeDepth": 16,
+  "publicInputs": 4,
+  "proveMsMedian": 470,
+  "proveMsMin": 461,
+  "verifyMsOffchain": 14,
+  "proofBytes": 256,
+  "verifyGas": 238655,
+  "zkeyBytes": 4441730,
+  "wasmBytes": 1799995,
+  "checks": {
+    "validProofOnchain": true,
+    "validProofOffchain": true,
+    "tamperedSignalRejected": true
+  }
+}

@@ -17,6 +17,7 @@ const deployment = z.object({
     rewards: z.object({ proxy: addr, implementation: addr }),
     pqVault: z.object({ proxy: addr, implementation: addr }),
     editions: z.object({ proxy: addr, implementation: addr }),
+    timelock: z.object({ address: addr, minDelay: z.number() }).optional(),
   }),
 });
 export type Deployment = z.infer<typeof deployment>;

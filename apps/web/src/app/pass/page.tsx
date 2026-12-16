@@ -3,7 +3,10 @@ import { db } from "@rune4663/db";
 import { PageHead, Panel, Shell } from "@/components/ui";
 import { explorerTx } from "@/config/networks";
 import { shortHash, timeAgo } from "@/lib/format";
+import bench from "@/config/zk-bench.json";
 import { PassFlow } from "./pass-flow";
+
+const kb = (b: number) => `${(b / 1_048_576).toFixed(1)} MB`;
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Origin Pass" };
@@ -43,7 +46,24 @@ export default async function PassPage() {
               <li>An HMAC of your Bitcoin address with a server secret, so one address gets one pass. The address itself is dropped.</li>
               <li>Never a mapping from address to commitment.</li>
             </ul>
-            <p className="mt-3 font-mono text-[11px] leading-[1.6] text-fg-3">circuit: membership + nullifier = Poseidon(nullifier, scope) + signal = keccak(wallet) mod p · 9,355 constraints · Groth16 on BN254</p>
+            <p className="mt-3 font-mono text-[11px] leading-[1.6] text-fg-3">circuit: membership + nullifier = Poseidon(nullifier, scope) + signal = keccak(wallet) mod p · {bench.constraints.toLocaleString("en-US")} constraints · {bench.scheme}</p>
+          </Panel>
+          <Panel title="Proof bench" meta={`measured ${bench.measuredAt}`}>
+            <dl className="space-y-1.5 font-mono text-[12px]">
+              {([
+                ["Constraints", bench.constraints.toLocaleString("en-US")],
+                ["Tree depth", `${bench.treeDepth} · ${(2 ** bench.treeDepth).toLocaleString("en-US")} leaves`],
+                ["Prove, median of 5", `${bench.proveMsMedian} ms`],
+                ["Verify off-chain", `${bench.verifyMsOffchain} ms`],
+                ["Proof size", `${bench.proofBytes} bytes + ${bench.publicInputs} public inputs`],
+                ["verifyProof call", `${bench.verifyGas.toLocaleString("en-US")} gas`],
+                ["Download once", `${kb(bench.zkeyBytes)} zkey · ${kb(bench.wasmBytes)} wasm`],
+              ] as const).map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-3"><dt className="text-fg-3">{k}</dt><dd className="text-right">{v}</dd></div>
+              ))}
+            </dl>
+            <p className="mt-3 text-[13px] leading-[1.6] text-fg-2">Failure modes, each one tested: a proof replayed from another wallet fails the signal check, a second use of the same scope hits NullifierUsed, a root the issuer never published hits UnknownRoot, and one flipped bit in a public input fails the pairing.</p>
+            <p className="mt-2 font-mono text-[11px] leading-[1.6] text-fg-3">{bench.machine}. Your own proving time shows next to the claim button. Trusted setup is single-party today; a multi-party ceremony swaps the verifier in place.</p>
           </Panel>
         </aside>
       </div>

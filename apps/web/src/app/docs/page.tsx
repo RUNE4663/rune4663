@@ -6,6 +6,7 @@ import { PageHead, Shell } from "@/components/ui";
 import { network } from "@/config/networks";
 import { STATES, STATE_RUNE } from "@/lib/lifecycle";
 import { DocNav } from "./doc-nav";
+import { Switchboard } from "./switchboard";
 
 export const metadata: Metadata = {
   title: "Docs",
@@ -28,6 +29,7 @@ const TOC = [
   { id: "labs", title: "Labs", glyph: "ᚨ" },
   { id: "contracts", title: "Contracts", glyph: "ᛞ" },
   { id: "api", title: "API and SDK", glyph: "ᚹ" },
+  { id: "safety", title: "Safety switches", glyph: "ᛊ" },
   { id: "roadmap", title: "Roadmap", glyph: "ᛃ" },
   { id: "faq", title: "FAQ", glyph: "ᚾ" },
 ];
@@ -62,7 +64,7 @@ function Facts({ rows }: { rows: [string, string][] }) {
 const ROADMAP = [
   { v: "V1", live: true, rune: "ᚠᛁᚱᛊᛏᛚᛁᚷᚺᛏ", name: "First Light", line: "One artifact, one proof loop", items: ["Origin Passport with Rune ID, etch tx and receipts", "Bitcoin commit and reveal tracker", "Fixed-supply mirror on an ETH curve", "Buy and sell terminal with min-out and impact", "Portfolio and activity console"] },
   { v: "V2", live: true, rune: "ᛒᛚᛁᚾᛞᛟᛈᛖᚾᛁᚾᚷ", name: "Blind Opening", line: "Fair launch without a dossier", items: ["Blind Batch: sealed bids, one clearing price", "Bids sealed to an ML-KEM-768 key only your wallet re-derives", "Origin Pass: Groth16 membership with nullifiers", "Mirror Vault with burn-on-return", "Holder reward rounds", "Public read API"] },
-  { v: "V3", live: false, rune: "ᚨᚠᛏᛖᚱᛁᛗᚨᚷᛖᚹᚨᚢᛚᛏ", name: "Afterimage Vault", line: "Permanence and a private exit", items: ["PQ Vault: ML-DSA withdrawals, ML-KEM recovery", "Native Mode ledger, no mirror token", "Artifact Editions seeded by Bitcoin blocks", "Narrative Agent under a written policy", "SDK for third-party markets"] },
+  { v: "V3", live: true, rune: "ᚨᚠᛏᛖᚱᛁᛗᚨᚷᛖᚹᚨᚢᛚᛏ", name: "Afterimage Vault", line: "Permanence and a private exit", items: ["PQ Vault: ML-DSA withdrawals, ML-KEM recovery", "Native Mode ledger, no mirror token", "Artifact Editions seeded by Bitcoin blocks", "Groth16 bench: prove time, size, gas", "24 h upgrade timelock, live pause board", "Embeddable market widget and SDK"] },
 ];
 
 const FAQ = [
@@ -75,6 +77,7 @@ const FAQ = [
 
 export default function Docs() {
   const n = network.bitcoinConfirmations;
+  const delayH = (network.deployment?.contracts.timelock?.minDelay ?? 0) / 3600;
   return (
     <Shell>
       <PageHead kicker="Docs" title="Everything RUNE4663 does, in the order it happens.">
@@ -167,6 +170,8 @@ export default function Docs() {
 
           <Sec id="pq" kicker="PQ Vault" title="Post-quantum keys for the things that matter most.">
             <p>RunePQVault uses a hybrid key model. ML-DSA signs withdrawal authorizations, ML-KEM encrypts recovery payloads, and both sit beside the regular EVM key rather than replacing it. The verifier and its trust assumptions are published with the contract.</p>
+            <p><strong>Migrate at your own pace.</strong> Register an ML-DSA key once, then move assets in one deposit at a time. Nothing forces a full move in one transaction, and what you leave outside keeps working as before.</p>
+            <p><strong>Recovery policy.</strong> Lose the EVM key and the ML-DSA key can name a new owner. The change waits 2 days, and the current owner can cancel it any time inside that window.</p>
           </Sec>
 
           <Sec id="editions" kicker="Artifact Editions" title="Burn to mint, seeded by Bitcoin blocks.">
@@ -179,8 +184,8 @@ export default function Docs() {
             <Link href="/labs" className="inline-flex items-center gap-1.5 text-accent-ink">Visit Labs <ArrowRight size={15} strokeWidth={1.75} /></Link>
           </Sec>
 
-          <Sec id="contracts" kicker="Contracts" title="Ten contracts, one address each.">
-            <p>Every contract sits behind a UUPS proxy, so the address you check today is the address that runs tomorrow. Each one is verified on the explorer.</p>
+          <Sec id="contracts" kicker="Contracts" title="Every contract, one address each.">
+            <p>Every stateful contract sits behind a UUPS proxy, so the address you check today is the address that runs tomorrow. Each one is verified on the explorer. Admin and upgrade rights live in RuneUpgradeTimelock: an upgrade is scheduled on-chain where anyone can read it, and runs only after the delay.</p>
             <div className="mt-2"><ContractRegistry /></div>
           </Sec>
 
@@ -188,6 +193,13 @@ export default function Docs() {
             <p>The public read API serves markets, candles, trades, holders, passports, portfolios, reward proofs and the vault ledger as JSON.</p>
             <Code>{"GET /api/v1/markets\nGET /api/v1/markets/{id}/candles?interval=5m\nGET /api/v1/passport/{id}\nGET /api/v1/rewards/{round}/{address}"}</Code>
             <Link href="/developers" className="inline-flex items-center gap-1.5 text-accent-ink">Full API reference <ArrowUpRight size={15} strokeWidth={1.75} /></Link>
+          </Sec>
+
+          <Sec id="safety" kicker="Safety switches" title="One switch per feature, read live.">
+            <p>Each feature has its own pause on its own contract, so a problem in one never freezes the rest. The V3 switches only stop new money going in: a paused Blind Batch still reveals, settles, claims and refunds, and a paused Editions book still lets you unlist and move your stone.</p>
+            <Switchboard />
+            <p><strong>Upgrades wait in public.</strong> The hot key can pause, but it cannot upgrade. Only RuneUpgradeTimelock can, after a call has sat on-chain for the full delay, so anyone watching CallScheduled sees a change a day before it lands.</p>
+            <p id="disclosure" className="scroll-mt-28"><strong>Found a bug?</strong> DM <a className="text-accent-ink hover:underline" href="https://x.com/rune4663" target="_blank" rel="noreferrer">@rune4663</a> with the contract, the call and the impact. In scope: every contract in the registry above, the relayer quote and fulfil path, the PQ attest service and the read API. Please hold public posts until a fix ships; the switch board shows the moment it does.</p>
           </Sec>
 
           <Sec id="roadmap" kicker="Roadmap" title="Three versions, each named in runes.">
@@ -224,7 +236,7 @@ export default function Docs() {
           <div className="heat sticky top-24 rounded-[18px] glass p-5">
             <p className="kicker">At a glance</p>
             <dl className="mt-4 space-y-3 font-mono text-[12.5px]">
-              {[["Platform fee", "0%"], ["Creator fee cap", "1%"], ["Dev buy cap", "10%"], ["Anti-snipe max", "600 s"], ["Return timeout", "3 days"], ["Confirmations", String(n)], ["Chain ID", String(network.chainId)]].map(([k, v]) => (
+              {[["Platform fee", "0%"], ...(delayH ? [["Upgrade delay", `${delayH} h`]] : []), ["Creator fee cap", "1%"], ["Dev buy cap", "10%"], ["Anti-snipe max", "600 s"], ["Return timeout", "3 days"], ["Confirmations", String(n)], ["Chain ID", String(network.chainId)]].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-3"><dt className="text-fg-3">{k}</dt><dd className="text-fg">{v}</dd></div>
               ))}
             </dl>

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "bundle": "esbuild src/index.ts --bundle --format=esm --platform=neutral --minify --legal-comments=none --outfile=../../apps/web/public/sdk/rune4663.mjs"
+    "bundle": "esbuild src/index.ts --bundle --format=esm --platform=neutral --minify --legal-comments=none --outfile=../../apps/web/public/sdk/rune4663.mjs && cp src/widget.js ../../apps/web/public/sdk/widget.js"
   },
   "dependencies": {
     "@rune4663/contracts": "workspace:*"

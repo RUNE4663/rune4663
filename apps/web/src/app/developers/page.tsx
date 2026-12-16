@@ -17,6 +17,10 @@ const ENDPOINTS = [
   ["GET", "/api/v1/portfolio/{address}", "Positions, trades, created artifacts, Bitcoin returns"],
   ["GET", "/api/v1/vault", "Mirror ledgers, circulating supply, reserve attestations"],
   ["GET", "/api/v1/contracts", "Contract registry with explorer verification status"],
+  ["GET", "/api/v1/rewards/{round}/{address}", "Reward amount and Merkle proof for one holder"],
+  ["GET", "/api/v1/editions/{tokenId}", "Edition metadata: traits from its Bitcoin seed block"],
+  ["GET", "/api/v1/editions/{tokenId}/image", "Edition art as SVG"],
+  ["GET", "/api/v1/agent", "Narrative Agent policy and its append-only audit log"],
   ["GET", "/api/v1/rates", "ETH/BTC for the satoshi display"],
   ["GET", "/api/pass/tree", "Origin Pass leaves and recent roots, for local proofs"],
   ["GET", "/api/health", "Database, RPC and indexer lag"],
@@ -49,6 +53,11 @@ const api = new Rune4663("${network.siteUrl}");
 const markets = await api.markets();
 const { candles } = await api.candles(1, "1h");`}</pre>
             <p className="mt-3 text-[13px] text-fg-3">One file, no dependencies: the typed read client plus every contract ABI as const, ready for viem and wagmi. Imports straight from the URL in browsers, Deno and Bun; for Node, <a href="/sdk/rune4663.mjs" download className="text-accent-ink hover:underline">download it</a> next to your script.</p>
+          </Panel>
+          <Panel title="Widget" meta="widget.js · web component">
+            <pre className="overflow-x-auto font-mono text-[12px] leading-[1.7] text-fg-2">{`<script type="module" src="${network.siteUrl}/sdk/widget.js"></script>
+<rune4663-market market="1"></rune4663-market>`}</pre>
+            <p className="mt-3 text-[13px] text-fg-3">A live market card for any page: price, 1h sparkline, market cap, holders. Shadow DOM, so your CSS and ours never touch. Add <code className="font-mono">theme=&quot;light&quot;</code> for light pages. It only reads the public API.</p>
           </Panel>
           <Panel title="Chain">
             <dl className="space-y-1.5 font-mono text-[12px]">

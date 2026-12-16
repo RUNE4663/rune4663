@@ -59,7 +59,9 @@ export function PassFlow() {
   async function claim() {
     setBusy(true);
     try {
+      const t = performance.now();
       const proof = await provePass(id!, scope.data as bigint, signal.data as bigint);
+      setMsg({ tone: "ok", text: `Proof built in ${Math.round(performance.now() - t).toLocaleString("en-US")} ms in this browser. 256 bytes, nothing about your Bitcoin address inside.` });
       await send({ ...C!.pass, functionName: "claim", args: [proof] });
     } catch (e) {
       setMsg({ tone: "err", text: e instanceof Error ? e.message : "Proof failed" });
