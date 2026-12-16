@@ -950,7 +950,7 @@
             "label": "launchpad",
             "offset": 0,
             "slot": "0",
-            "type": "t_contract(IRuneLaunchpadBatch)10431",
+            "type": "t_contract(IRuneLaunchpadBatch)11253",
             "contract": "RuneBlindBatch",
             "src": "project/contracts/RuneBlindBatch.sol:47"
           },
@@ -958,7 +958,7 @@
             "label": "originPass",
             "offset": 0,
             "slot": "1",
-            "type": "t_contract(RuneOriginPass)13393",
+            "type": "t_contract(RuneOriginPass)13182",
             "contract": "RuneBlindBatch",
             "src": "project/contracts/RuneBlindBatch.sol:48"
           },
@@ -966,7 +966,7 @@
             "label": "batches",
             "offset": 0,
             "slot": "2",
-            "type": "t_mapping(t_uint256,t_struct(Batch)10468_storage)",
+            "type": "t_mapping(t_uint256,t_struct(Batch)11290_storage)",
             "contract": "RuneBlindBatch",
             "src": "project/contracts/RuneBlindBatch.sol:49"
           },
@@ -974,7 +974,7 @@
             "label": "entries",
             "offset": 0,
             "slot": "3",
-            "type": "t_mapping(t_uint256,t_mapping(t_address,t_struct(Entry)10477_storage))",
+            "type": "t_mapping(t_uint256,t_mapping(t_address,t_struct(Entry)11299_storage))",
             "contract": "RuneBlindBatch",
             "src": "project/contracts/RuneBlindBatch.sol:50"
           }
@@ -1012,7 +1012,7 @@
             ],
             "numberOfBytes": "32"
           },
-          "t_struct(InitializableStorage)947_storage": {
+          "t_struct(InitializableStorage)1119_storage": {
             "label": "struct Initializable.InitializableStorage",
             "members": [
               {
@@ -1052,27 +1052,27 @@
             "label": "uint64",
             "numberOfBytes": "8"
           },
-          "t_contract(IRuneLaunchpadBatch)10431": {
+          "t_contract(IRuneLaunchpadBatch)11253": {
             "label": "contract IRuneLaunchpadBatch",
             "numberOfBytes": "20"
           },
-          "t_contract(RuneOriginPass)13393": {
+          "t_contract(RuneOriginPass)13182": {
             "label": "contract RuneOriginPass",
             "numberOfBytes": "20"
           },
-          "t_mapping(t_address,t_struct(Entry)10477_storage)": {
+          "t_mapping(t_address,t_struct(Entry)11299_storage)": {
             "label": "mapping(address => struct RuneBlindBatch.Entry)",
             "numberOfBytes": "32"
           },
-          "t_mapping(t_uint256,t_mapping(t_address,t_struct(Entry)10477_storage))": {
+          "t_mapping(t_uint256,t_mapping(t_address,t_struct(Entry)11299_storage))": {
             "label": "mapping(uint256 => mapping(address => struct RuneBlindBatch.Entry))",
             "numberOfBytes": "32"
           },
-          "t_mapping(t_uint256,t_struct(Batch)10468_storage)": {
+          "t_mapping(t_uint256,t_struct(Batch)11290_storage)": {
             "label": "mapping(uint256 => struct RuneBlindBatch.Batch)",
             "numberOfBytes": "32"
           },
-          "t_struct(Batch)10468_storage": {
+          "t_struct(Batch)11290_storage": {
             "label": "struct RuneBlindBatch.Batch",
             "members": [
               {
@@ -1138,7 +1138,7 @@
             ],
             "numberOfBytes": "160"
           },
-          "t_struct(Entry)10477_storage": {
+          "t_struct(Entry)11299_storage": {
             "label": "struct RuneBlindBatch.Entry",
             "members": [
               {
@@ -2054,7 +2054,7 @@
             "label": "registry",
             "offset": 0,
             "slot": "0",
-            "type": "t_contract(RuneOriginRegistry)19403",
+            "type": "t_contract(RuneOriginRegistry)14322",
             "contract": "RuneEditions",
             "src": "project/contracts/RuneEditions.sol:29"
           },
@@ -2062,7 +2062,7 @@
             "label": "collections",
             "offset": 0,
             "slot": "1",
-            "type": "t_mapping(t_uint256,t_struct(Collection)14542_storage)",
+            "type": "t_mapping(t_uint256,t_struct(Collection)12024_storage)",
             "contract": "RuneEditions",
             "src": "project/contracts/RuneEditions.sol:30"
           },
@@ -2070,7 +2070,7 @@
             "label": "editions",
             "offset": 0,
             "slot": "2",
-            "type": "t_mapping(t_uint256,t_struct(Edition)14549_storage)",
+            "type": "t_mapping(t_uint256,t_struct(Edition)12031_storage)",
             "contract": "RuneEditions",
             "src": "project/contracts/RuneEditions.sol:31"
           },
@@ -2206,7 +2206,7 @@
             ],
             "numberOfBytes": "192"
           },
-          "t_struct(InitializableStorage)1415_storage": {
+          "t_struct(InitializableStorage)1119_storage": {
             "label": "struct Initializable.InitializableStorage",
             "members": [
               {
@@ -2250,15 +2250,15 @@
             "label": "uint64",
             "numberOfBytes": "8"
           },
-          "t_contract(RuneOriginRegistry)19403": {
+          "t_contract(RuneOriginRegistry)14322": {
             "label": "contract RuneOriginRegistry",
             "numberOfBytes": "20"
           },
-          "t_mapping(t_uint256,t_struct(Collection)14542_storage)": {
+          "t_mapping(t_uint256,t_struct(Collection)12024_storage)": {
             "label": "mapping(uint256 => struct RuneEditions.Collection)",
             "numberOfBytes": "32"
           },
-          "t_mapping(t_uint256,t_struct(Edition)14549_storage)": {
+          "t_mapping(t_uint256,t_struct(Edition)12031_storage)": {
             "label": "mapping(uint256 => struct RuneEditions.Edition)",
             "numberOfBytes": "32"
           },
@@ -2270,7 +2270,7 @@
             "label": "mapping(uint64 => bytes32)",
             "numberOfBytes": "32"
           },
-          "t_struct(Collection)14542_storage": {
+          "t_struct(Collection)12024_storage": {
             "label": "struct RuneEditions.Collection",
             "members": [
               {
@@ -2300,7 +2300,7 @@
             ],
             "numberOfBytes": "32"
           },
-          "t_struct(Edition)14549_storage": {
+          "t_struct(Edition)12031_storage": {
             "label": "struct RuneEditions.Edition",
             "members": [
               {
@@ -2334,6 +2334,698 @@
           }
         },
         "namespaces": {
+          "erc7201:openzeppelin.storage.ERC721": [
+            {
+              "contract": "ERC721Upgradeable",
+              "label": "_name",
+              "type": "t_string_storage",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/token/ERC721/ERC721Upgradeable.sol:27",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "ERC721Upgradeable",
+              "label": "_symbol",
+              "type": "t_string_storage",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/token/ERC721/ERC721Upgradeable.sol:30",
+              "offset": 0,
+              "slot": "1"
+            },
+            {
+              "contract": "ERC721Upgradeable",
+              "label": "_owners",
+              "type": "t_mapping(t_uint256,t_address)",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/token/ERC721/ERC721Upgradeable.sol:32",
+              "offset": 0,
+              "slot": "2"
+            },
+            {
+              "contract": "ERC721Upgradeable",
+              "label": "_balances",
+              "type": "t_mapping(t_address,t_uint256)",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/token/ERC721/ERC721Upgradeable.sol:34",
+              "offset": 0,
+              "slot": "3"
+            },
+            {
+              "contract": "ERC721Upgradeable",
+              "label": "_tokenApprovals",
+              "type": "t_mapping(t_uint256,t_address)",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/token/ERC721/ERC721Upgradeable.sol:36",
+              "offset": 0,
+              "slot": "4"
+            },
+            {
+              "contract": "ERC721Upgradeable",
+              "label": "_operatorApprovals",
+              "type": "t_mapping(t_address,t_mapping(t_address,t_bool))",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/token/ERC721/ERC721Upgradeable.sol:38",
+              "offset": 0,
+              "slot": "5"
+            }
+          ],
+          "erc7201:openzeppelin.storage.AccessControl": [
+            {
+              "contract": "AccessControlUpgradeable",
+              "label": "_roles",
+              "type": "t_mapping(t_bytes32,t_struct(RoleData)24_storage)",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/access/AccessControlUpgradeable.sol:61",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Initializable": [
+            {
+              "contract": "Initializable",
+              "label": "_initialized",
+              "type": "t_uint64",
+              "src": "npm/@openzeppelin/contracts@5.6.1/proxy/utils/Initializable.sol:69",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "Initializable",
+              "label": "_initializing",
+              "type": "t_bool",
+              "src": "npm/@openzeppelin/contracts@5.6.1/proxy/utils/Initializable.sol:73",
+              "offset": 8,
+              "slot": "0"
+            }
+          ]
+        }
+      }
+    },
+    "a88d786745099d4453e8de68d5485b17518d733e877957944476755fd73b1f1a": {
+      "address": "0xc97Ff76C12AC4FA24BD6516fd9E8250AB290Ec22",
+      "txHash": "0xc0c899e78ae20767dab1c926703229e6bbf621a7f7528de9a30baa930d66c38f",
+      "layout": {
+        "solcVersion": "0.8.28",
+        "storage": [
+          {
+            "label": "launchpad",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_contract(IRuneLaunchpadBatch)11255",
+            "contract": "RuneBlindBatch",
+            "src": "project/contracts/RuneBlindBatch.sol:49"
+          },
+          {
+            "label": "originPass",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_contract(RuneOriginPass)13266",
+            "contract": "RuneBlindBatch",
+            "src": "project/contracts/RuneBlindBatch.sol:50"
+          },
+          {
+            "label": "batches",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_mapping(t_uint256,t_struct(Batch)11299_storage)",
+            "contract": "RuneBlindBatch",
+            "src": "project/contracts/RuneBlindBatch.sol:51"
+          },
+          {
+            "label": "entries",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_mapping(t_uint256,t_mapping(t_address,t_struct(Entry)11308_storage))",
+            "contract": "RuneBlindBatch",
+            "src": "project/contracts/RuneBlindBatch.sol:52"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_bool)": {
+            "label": "mapping(address => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(RoleData)24_storage)": {
+            "label": "mapping(bytes32 => struct AccessControlUpgradeable.RoleData)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(AccessControlStorage)34_storage": {
+            "label": "struct AccessControlUpgradeable.AccessControlStorage",
+            "members": [
+              {
+                "label": "_roles",
+                "type": "t_mapping(t_bytes32,t_struct(RoleData)24_storage)",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(InitializableStorage)1119_storage": {
+            "label": "struct Initializable.InitializableStorage",
+            "members": [
+              {
+                "label": "_initialized",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_initializing",
+                "type": "t_bool",
+                "offset": 8,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(PausableStorage)744_storage": {
+            "label": "struct PausableUpgradeable.PausableStorage",
+            "members": [
+              {
+                "label": "_paused",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(RoleData)24_storage": {
+            "label": "struct AccessControlUpgradeable.RoleData",
+            "members": [
+              {
+                "label": "hasRole",
+                "type": "t_mapping(t_address,t_bool)",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "adminRole",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "1"
+              }
+            ],
+            "numberOfBytes": "64"
+          },
+          "t_uint64": {
+            "label": "uint64",
+            "numberOfBytes": "8"
+          },
+          "t_contract(IRuneLaunchpadBatch)11255": {
+            "label": "contract IRuneLaunchpadBatch",
+            "numberOfBytes": "20"
+          },
+          "t_contract(RuneOriginPass)13266": {
+            "label": "contract RuneOriginPass",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_address,t_struct(Entry)11308_storage)": {
+            "label": "mapping(address => struct RuneBlindBatch.Entry)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_mapping(t_address,t_struct(Entry)11308_storage))": {
+            "label": "mapping(uint256 => mapping(address => struct RuneBlindBatch.Entry))",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_struct(Batch)11299_storage)": {
+            "label": "mapping(uint256 => struct RuneBlindBatch.Batch)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(Batch)11299_storage": {
+            "label": "struct RuneBlindBatch.Batch",
+            "members": [
+              {
+                "label": "commitEnd",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "revealEnd",
+                "type": "t_uint64",
+                "offset": 8,
+                "slot": "0"
+              },
+              {
+                "label": "walletCap",
+                "type": "t_uint96",
+                "offset": 16,
+                "slot": "0"
+              },
+              {
+                "label": "requirePass",
+                "type": "t_bool",
+                "offset": 28,
+                "slot": "0"
+              },
+              {
+                "label": "settled",
+                "type": "t_bool",
+                "offset": 29,
+                "slot": "0"
+              },
+              {
+                "label": "participants",
+                "type": "t_uint32",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "revealedCount",
+                "type": "t_uint32",
+                "offset": 4,
+                "slot": "1"
+              },
+              {
+                "label": "totalDeposits",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "totalRevealed",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "3"
+              },
+              {
+                "label": "tokensOut",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "4"
+              }
+            ],
+            "numberOfBytes": "160"
+          },
+          "t_struct(Entry)11308_storage": {
+            "label": "struct RuneBlindBatch.Entry",
+            "members": [
+              {
+                "label": "commitment",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "deposit",
+                "type": "t_uint128",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "revealed",
+                "type": "t_uint128",
+                "offset": 16,
+                "slot": "1"
+              },
+              {
+                "label": "claimed",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "2"
+              }
+            ],
+            "numberOfBytes": "96"
+          },
+          "t_uint128": {
+            "label": "uint128",
+            "numberOfBytes": "16"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint32": {
+            "label": "uint32",
+            "numberOfBytes": "4"
+          },
+          "t_uint96": {
+            "label": "uint96",
+            "numberOfBytes": "12"
+          }
+        },
+        "namespaces": {
+          "erc7201:openzeppelin.storage.Pausable": [
+            {
+              "contract": "PausableUpgradeable",
+              "label": "_paused",
+              "type": "t_bool",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/utils/PausableUpgradeable.sol:21",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.AccessControl": [
+            {
+              "contract": "AccessControlUpgradeable",
+              "label": "_roles",
+              "type": "t_mapping(t_bytes32,t_struct(RoleData)24_storage)",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/access/AccessControlUpgradeable.sol:61",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Initializable": [
+            {
+              "contract": "Initializable",
+              "label": "_initialized",
+              "type": "t_uint64",
+              "src": "npm/@openzeppelin/contracts@5.6.1/proxy/utils/Initializable.sol:69",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "Initializable",
+              "label": "_initializing",
+              "type": "t_bool",
+              "src": "npm/@openzeppelin/contracts@5.6.1/proxy/utils/Initializable.sol:73",
+              "offset": 8,
+              "slot": "0"
+            }
+          ]
+        }
+      }
+    },
+    "2a6fd034b8df7334a172606b74b14ebe5467719ae3f9785c7c6d82ba802b3f45": {
+      "address": "0xdc79f38f30DD4AD725A9609f49910972FB24df2e",
+      "txHash": "0x3d28c6520540e207340756b5d0a8edeb9b7167df038af06db62ac03a5ac764b1",
+      "layout": {
+        "solcVersion": "0.8.28",
+        "storage": [
+          {
+            "label": "registry",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_contract(RuneOriginRegistry)14406",
+            "contract": "RuneEditions",
+            "src": "project/contracts/RuneEditions.sol:31"
+          },
+          {
+            "label": "collections",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_mapping(t_uint256,t_struct(Collection)12073_storage)",
+            "contract": "RuneEditions",
+            "src": "project/contracts/RuneEditions.sol:32"
+          },
+          {
+            "label": "editions",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_mapping(t_uint256,t_struct(Edition)12080_storage)",
+            "contract": "RuneEditions",
+            "src": "project/contracts/RuneEditions.sol:33"
+          },
+          {
+            "label": "btcBlockHash",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_mapping(t_uint64,t_bytes32)",
+            "contract": "RuneEditions",
+            "src": "project/contracts/RuneEditions.sol:34"
+          },
+          {
+            "label": "listingPrice",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_mapping(t_uint256,t_uint256)",
+            "contract": "RuneEditions",
+            "src": "project/contracts/RuneEditions.sol:35"
+          },
+          {
+            "label": "latestBtcHeight",
+            "offset": 0,
+            "slot": "5",
+            "type": "t_uint64",
+            "contract": "RuneEditions",
+            "src": "project/contracts/RuneEditions.sol:36"
+          },
+          {
+            "label": "nextTokenId",
+            "offset": 0,
+            "slot": "6",
+            "type": "t_uint256",
+            "contract": "RuneEditions",
+            "src": "project/contracts/RuneEditions.sol:37"
+          },
+          {
+            "label": "_base",
+            "offset": 0,
+            "slot": "7",
+            "type": "t_string_storage",
+            "contract": "RuneEditions",
+            "src": "project/contracts/RuneEditions.sol:38"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_bool)": {
+            "label": "mapping(address => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_mapping(t_address,t_bool))": {
+            "label": "mapping(address => mapping(address => bool))",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_uint256)": {
+            "label": "mapping(address => uint256)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(RoleData)24_storage)": {
+            "label": "mapping(bytes32 => struct AccessControlUpgradeable.RoleData)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_address)": {
+            "label": "mapping(uint256 => address)",
+            "numberOfBytes": "32"
+          },
+          "t_string_storage": {
+            "label": "string",
+            "numberOfBytes": "32"
+          },
+          "t_struct(AccessControlStorage)34_storage": {
+            "label": "struct AccessControlUpgradeable.AccessControlStorage",
+            "members": [
+              {
+                "label": "_roles",
+                "type": "t_mapping(t_bytes32,t_struct(RoleData)24_storage)",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(ERC721Storage)425_storage": {
+            "label": "struct ERC721Upgradeable.ERC721Storage",
+            "members": [
+              {
+                "label": "_name",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_symbol",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "_owners",
+                "type": "t_mapping(t_uint256,t_address)",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "_balances",
+                "type": "t_mapping(t_address,t_uint256)",
+                "offset": 0,
+                "slot": "3"
+              },
+              {
+                "label": "_tokenApprovals",
+                "type": "t_mapping(t_uint256,t_address)",
+                "offset": 0,
+                "slot": "4"
+              },
+              {
+                "label": "_operatorApprovals",
+                "type": "t_mapping(t_address,t_mapping(t_address,t_bool))",
+                "offset": 0,
+                "slot": "5"
+              }
+            ],
+            "numberOfBytes": "192"
+          },
+          "t_struct(InitializableStorage)1119_storage": {
+            "label": "struct Initializable.InitializableStorage",
+            "members": [
+              {
+                "label": "_initialized",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_initializing",
+                "type": "t_bool",
+                "offset": 8,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(PausableStorage)744_storage": {
+            "label": "struct PausableUpgradeable.PausableStorage",
+            "members": [
+              {
+                "label": "_paused",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(RoleData)24_storage": {
+            "label": "struct AccessControlUpgradeable.RoleData",
+            "members": [
+              {
+                "label": "hasRole",
+                "type": "t_mapping(t_address,t_bool)",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "adminRole",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "1"
+              }
+            ],
+            "numberOfBytes": "64"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint64": {
+            "label": "uint64",
+            "numberOfBytes": "8"
+          },
+          "t_contract(RuneOriginRegistry)14406": {
+            "label": "contract RuneOriginRegistry",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_uint256,t_struct(Collection)12073_storage)": {
+            "label": "mapping(uint256 => struct RuneEditions.Collection)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_struct(Edition)12080_storage)": {
+            "label": "mapping(uint256 => struct RuneEditions.Edition)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_uint256)": {
+            "label": "mapping(uint256 => uint256)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint64,t_bytes32)": {
+            "label": "mapping(uint64 => bytes32)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(Collection)12073_storage": {
+            "label": "struct RuneEditions.Collection",
+            "members": [
+              {
+                "label": "burnPerMint",
+                "type": "t_uint128",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "maxEditions",
+                "type": "t_uint32",
+                "offset": 16,
+                "slot": "0"
+              },
+              {
+                "label": "minted",
+                "type": "t_uint32",
+                "offset": 20,
+                "slot": "0"
+              },
+              {
+                "label": "active",
+                "type": "t_bool",
+                "offset": 24,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(Edition)12080_storage": {
+            "label": "struct RuneEditions.Edition",
+            "members": [
+              {
+                "label": "artifactId",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "seedHeight",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "serial",
+                "type": "t_uint32",
+                "offset": 8,
+                "slot": "1"
+              }
+            ],
+            "numberOfBytes": "64"
+          },
+          "t_uint128": {
+            "label": "uint128",
+            "numberOfBytes": "16"
+          },
+          "t_uint32": {
+            "label": "uint32",
+            "numberOfBytes": "4"
+          }
+        },
+        "namespaces": {
+          "erc7201:openzeppelin.storage.Pausable": [
+            {
+              "contract": "PausableUpgradeable",
+              "label": "_paused",
+              "type": "t_bool",
+              "src": "npm/@openzeppelin/contracts-upgradeable@5.6.1/utils/PausableUpgradeable.sol:21",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
           "erc7201:openzeppelin.storage.ERC721": [
             {
               "contract": "ERC721Upgradeable",
