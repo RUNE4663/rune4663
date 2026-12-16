@@ -93,6 +93,9 @@ async function rewardTick() {
   lastRewardsAt = Date.now();
   const markets = await db().market.findMany({ where: { rewardShareBps: { gt: 0 }, tradeCount: { gt: 0 } } });
   for (const m of markets) {
+    // The last round lives in the DB, so a restart does not post an extra round.
+    const last = await db().rewardRound.findFirst({ where: { artifactId: m.artifactId }, orderBy: { postedAt: "desc" }, select: { postedAt: true } });
+    if (last && Date.now() - last.postedAt.getTime() < REWARD_EVERY_MS) continue;
     try {
       await send(`sweep #${m.artifactId}`, { address: C.launchpad.proxy, abi: runeLaunchpadAbi, functionName: "sweepRewards", args: [BigInt(m.artifactId)] } as never);
     } catch {
