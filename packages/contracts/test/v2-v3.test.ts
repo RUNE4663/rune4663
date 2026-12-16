@@ -46,7 +46,9 @@ describe("RuneBlindBatch", () => {
     await expect(s.launchpad.connect(s.bob).getFunction("buy")(id, 0, { value: 1000n })).to.be.revertedWithCustomError(s.launchpad, "TradingNotOpen");
 
     const saltA = ethers.id("a"), saltB = ethers.id("b"), saltC = ethers.id("c");
-    await s.batch.connect(s.alice).getFunction("commit")(id, commitmentHash(id, s.alice.address, ethers.parseEther("0.3"), saltA), EMPTY_PROOF, { value: ethers.parseEther("0.5") });
+    // Alice's commit carries the web app's sealed-bid note (1184 bytes) as trailing calldata; the ABI decoder ignores it.
+    const call = await s.batch.getFunction("commit").populateTransaction(id, commitmentHash(id, s.alice.address, ethers.parseEther("0.3"), saltA), EMPTY_PROOF);
+    await s.alice.sendTransaction({ to: call.to, data: ethers.concat([call.data, "0x52424231", ethers.randomBytes(1180)]), value: ethers.parseEther("0.5") });
     await s.batch.connect(s.bob).getFunction("commit")(id, commitmentHash(id, s.bob.address, ethers.parseEther("0.6"), saltB), EMPTY_PROOF, { value: ethers.parseEther("0.6") });
     await s.batch.connect(s.carol).getFunction("commit")(id, commitmentHash(id, s.carol.address, ethers.parseEther("0.1"), saltC), EMPTY_PROOF, { value: ethers.parseEther("0.1") });
     await expect(s.batch.connect(s.alice).getFunction("commit")(id, ethers.id("x"), EMPTY_PROOF, { value: 1n })).to.be.revertedWithCustomError(s.batch, "AlreadyCommitted");

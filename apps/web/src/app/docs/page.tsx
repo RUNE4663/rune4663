@@ -60,9 +60,9 @@ function Facts({ rows }: { rows: [string, string][] }) {
 }
 
 const ROADMAP = [
-  { v: "V1", rune: "ᚠᛁᚱᛊᛏᛚᛁᚷᚺᛏ", name: "First Light", line: "One artifact, one proof loop", items: ["Origin Passport with Rune ID, etch tx and receipts", "Bitcoin commit and reveal tracker", "Fixed-supply mirror on an ETH curve", "Buy and sell terminal with min-out and impact", "Portfolio and activity console"] },
-  { v: "V2", rune: "ᛒᛚᛁᚾᛞᛟᛈᛖᚾᛁᚾᚷ", name: "Blind Opening", line: "Fair launch without a dossier", items: ["Blind Batch: sealed bids, one clearing price", "Origin Pass: Groth16 membership with nullifiers", "Mirror Vault with burn-on-return", "Holder reward rounds", "Public read API"] },
-  { v: "V3", rune: "ᚨᚠᛏᛖᚱᛁᛗᚨᚷᛖᚹᚨᚢᛚᛏ", name: "Afterimage Vault", line: "Permanence and a private exit", items: ["PQ Vault: ML-DSA withdrawals, ML-KEM recovery", "Native Mode ledger, no mirror token", "Artifact Editions seeded by Bitcoin blocks", "Narrative Agent under a written policy", "SDK for third-party markets"] },
+  { v: "V1", live: true, rune: "ᚠᛁᚱᛊᛏᛚᛁᚷᚺᛏ", name: "First Light", line: "One artifact, one proof loop", items: ["Origin Passport with Rune ID, etch tx and receipts", "Bitcoin commit and reveal tracker", "Fixed-supply mirror on an ETH curve", "Buy and sell terminal with min-out and impact", "Portfolio and activity console"] },
+  { v: "V2", live: true, rune: "ᛒᛚᛁᚾᛞᛟᛈᛖᚾᛁᚾᚷ", name: "Blind Opening", line: "Fair launch without a dossier", items: ["Blind Batch: sealed bids, one clearing price", "Bids sealed to an ML-KEM-768 key only your wallet re-derives", "Origin Pass: Groth16 membership with nullifiers", "Mirror Vault with burn-on-return", "Holder reward rounds", "Public read API"] },
+  { v: "V3", live: false, rune: "ᚨᚠᛏᛖᚱᛁᛗᚨᚷᛖᚹᚨᚢᛚᛏ", name: "Afterimage Vault", line: "Permanence and a private exit", items: ["PQ Vault: ML-DSA withdrawals, ML-KEM recovery", "Native Mode ledger, no mirror token", "Artifact Editions seeded by Bitcoin blocks", "Narrative Agent under a written policy", "SDK for third-party markets"] },
 ];
 
 const FAQ = [
@@ -145,6 +145,7 @@ export default function Docs() {
           <Sec id="batch" kicker="Blind Batch" title="A fair opening with one clearing price.">
             <p>Instead of a race, a market can open with a Blind Batch. Buyers send sealed commitments during the commit window. When the batch closes, bids are revealed, one clearing price is computed for everyone, unfilled ETH is refunded, and filled units are claimable.</p>
             <p>Wallet caps hold across the batch, and no buyer wins because their connection was faster.</p>
+            <p>Your bid never sits on a server. One wallet signature derives an ML-KEM-768 key in your browser, the bid and its salt are sealed to it with AES-256-GCM, and the sealed note rides on your commit transaction. Lose the tab, switch devices: sign again and the note reopens straight from the chain.</p>
           </Sec>
 
           <Sec id="pass" kicker="Origin Pass" title="Prove you belong without showing your wallet.">
@@ -193,7 +194,7 @@ export default function Docs() {
             <ol className="grid gap-4 md:grid-cols-3">
               {ROADMAP.map((r) => (
                 <li key={r.v} className="heat lift rounded-[18px] glass p-5">
-                  <p className="font-mono text-[12px] text-fg-3">{r.v}</p>
+                  <p className="flex items-center justify-between font-mono text-[12px] text-fg-3">{r.v}{r.live ? <span className="rounded-full border border-accent/40 bg-accent/12 px-2 py-0.5 text-[11px] text-accent-ink">Live on mainnet</span> : <span className="text-[11px]">Next</span>}</p>
                   <p className="mt-2 break-all font-rune text-[17px] leading-[1.3] text-accent-ink">{r.rune}</p>
                   <p className="mt-2 text-[17px] font-semibold tracking-[-0.02em] text-fg">{r.name}</p>
                   <p className="text-[13px] text-fg-3">{r.line}</p>

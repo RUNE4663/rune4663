@@ -12,9 +12,15 @@
  *   STEP=attest ID=1 REVEAL=<reveal txid> [RESERVE=<base units still held> OUTPOINT=<txid:vout holding them>]   operator attests the Signet reserve
  *   STEP=return ID=1 AMOUNT=<base units> BTC=tb1…   creator asks to take mirror units back to Bitcoin
  *   STEP=fulfil RID=1 BTCTX=<Signet transfer txid>   operator burns the units once the Runes landed on Signet
+ *   STEP=artifacts                                   list artifacts and their states
+ *   STEP=batch-launch ID=4 MIN=10                    open the market through a Blind Batch (wallet cap 0.05 ETH)
+ *   STEP=batch-commit ID=4 BID=0.0006 DEPOSIT=0.001  seal the bid with the web app's ML-KEM note on the commit tx
+ *   STEP=batch-reveal ID=4                           reopen the note from chain (no local copy) and reveal
+ *   STEP=batch-settle ID=4      STEP=batch-claim ID=4
  */
 import hre from "hardhat";
 import { readFileSync } from "node:fs";
+import { bidKey, keyMessage, openBid, sealBid } from "../../../apps/web/src/lib/sealed-bid.js";
 
 const { ethers, networkName } = await hre.network.create();
 if (networkName !== "rhTestnet") throw new Error("testnet-launch runs on rhTestnet only");
@@ -130,6 +136,40 @@ if (step === "fund") {
   if (!/^[0-9a-f]{64}$/.test(txid)) throw new Error("BTCTX must be a txid");
   const vault = (await ethers.getContractAt("RuneMirrorVault", d.vault.proxy)).connect(deployer!);
   await send("fulfillReturn", vault.getFunction("fulfillReturn")(BigInt(env("RID")), `0x${txid}`));
+} else if (step === "artifacts") {
+  const n = (await registry.getFunction("artifactCount")()) as bigint;
+  for (let i = 1n; i <= n; i++) {
+    const a = (await registry.getFunction("artifact")(i)) as unknown as { runeName: string; state: bigint; creator: string; token: string };
+    console.log(`#${i} ${a.runeName} state=${a.state} creator=${a.creator === creator.address ? "creator" : "other"} token=${a.token !== ethers.ZeroAddress}`);
+  }
+} else if (step.startsWith("batch-")) {
+  const id = BigInt(env("ID"));
+  const batch = (await ethers.getContractAt("RuneBlindBatch", d.batch.proxy)).connect(creator);
+  const key = async () => bidKey((await creator.signMessage(keyMessage(Number(chainId)))) as `0x${string}`);
+  if (step === "batch-launch") {
+    const charter = { feeBps: 100, rewardShareBps: 3000, antiSnipeSeconds: 600, antiSnipeMaxEth: ethers.parseEther("0.05"), native: false, batchSeconds: Number(process.env.MIN ?? "10") * 60, batchRequirePass: false };
+    await send("launch (blind batch)", launchpad.getFunction("launch")(id, charter, 0));
+    const b = await batch.getFunction("batches")(id);
+    console.log(`commit until ${new Date(Number(b.commitEnd) * 1000).toISOString()}, reveal until ${new Date(Number(b.revealEnd) * 1000).toISOString()}`);
+  } else if (step === "batch-commit") {
+    const amount = ethers.parseEther(env("BID"));
+    const salt = ethers.hexlify(ethers.randomBytes(32)) as `0x${string}`;
+    const commitment = ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(["uint256", "address", "uint256", "bytes32"], [id, creator.address, amount, salt]));
+    const note = await sealBid((await key()).publicKey, amount, salt);
+    const call = await batch.getFunction("commit").populateTransaction(id, commitment, { a: [0, 0], b: [[0, 0], [0, 0]], c: [0, 0], root: 0, nullifierHash: 0 });
+    await send("commit + ML-KEM note", creator.sendTransaction({ to: call.to, data: ethers.concat([call.data!, note]), value: ethers.parseEther(env("DEPOSIT")) }));
+  } else if (step === "batch-reveal") {
+    const logs = await batch.queryFilter(batch.filters.Committed!(id, creator.address), JSON.parse(readFileSync("deployments/rhTestnet.json", "utf8")).startBlock);
+    const tx = await ethers.provider.getTransaction(logs[0]!.transactionHash);
+    const bid = await openBid((await key()).secretKey, tx!.data as `0x${string}`);
+    if (!bid) throw new Error("no note this wallet can open");
+    console.log(`note opened from chain: bid ${ethers.formatEther(bid.amount)} ETH`);
+    await send("reveal", batch.getFunction("reveal")(id, bid.amount, bid.salt));
+  } else if (step === "batch-settle") {
+    await send("settle", batch.getFunction("settle")(id));
+  } else if (step === "batch-claim") {
+    await send("claim", batch.getFunction("claim")(id));
+  }
 } else {
   throw new Error(`unknown STEP ${step}`);
 }

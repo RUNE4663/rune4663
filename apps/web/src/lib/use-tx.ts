@@ -5,7 +5,7 @@ import { BaseError, ContractFunctionRevertedError, type Abi, type Address, type 
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 import { network } from "@/config/networks";
 
-export type TxRequest = { address: Address; abi: Abi | readonly unknown[]; functionName: string; args?: readonly unknown[]; value?: bigint };
+export type TxRequest = { address: Address; abi: Abi | readonly unknown[]; functionName: string; args?: readonly unknown[]; value?: bigint; dataSuffix?: `0x${string}` };
 export type TxState = { status: "idle" | "signing" | "pending" | "done" | "error"; hash?: Hash; message?: string };
 
 /** Turns viem errors into one readable line: the revert name when there is one. */
