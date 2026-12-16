@@ -47,7 +47,7 @@ export default async function Markets() {
             </div>
           ) : (
             <FirstOne title="The first market opens with your etching" href="/launch" cta="Launch a Rune">
-              Etch on Signet, anchor the reveal txid, and the curve opens the moment the runestone verifies.
+              Pay in ETH or etch from your own Bitcoin wallet. The curve opens the moment the runestone verifies.
             </FirstOne>
           )}
           {pending.length ? (

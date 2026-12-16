@@ -60,7 +60,7 @@ function Facts({ rows }: { rows: [string, string][] }) {
 }
 
 const ROADMAP = [
-  { v: "V1", rune: "ᚠᛁᚱᛊᛏᛚᛁᚷᚺᛏ", name: "First Light", line: "One artifact, one proof loop", items: ["Origin Passport with Rune ID, etch tx and receipts", "Signet commit and reveal tracker", "Fixed-supply mirror on an ETH curve", "Buy and sell terminal with min-out and impact", "Portfolio and activity console"] },
+  { v: "V1", rune: "ᚠᛁᚱᛊᛏᛚᛁᚷᚺᛏ", name: "First Light", line: "One artifact, one proof loop", items: ["Origin Passport with Rune ID, etch tx and receipts", "Bitcoin commit and reveal tracker", "Fixed-supply mirror on an ETH curve", "Buy and sell terminal with min-out and impact", "Portfolio and activity console"] },
   { v: "V2", rune: "ᛒᛚᛁᚾᛞᛟᛈᛖᚾᛁᚾᚷ", name: "Blind Opening", line: "Fair launch without a dossier", items: ["Blind Batch: sealed bids, one clearing price", "Origin Pass: Groth16 membership with nullifiers", "Mirror Vault with burn-on-return", "Holder reward rounds", "Public read API"] },
   { v: "V3", rune: "ᚨᚠᛏᛖᚱᛁᛗᚨᚷᛖᚹᚨᚢᛚᛏ", name: "Afterimage Vault", line: "Permanence and a private exit", items: ["PQ Vault: ML-DSA withdrawals, ML-KEM recovery", "Native Mode ledger, no mirror token", "Artifact Editions seeded by Bitcoin blocks", "Narrative Agent under a written policy", "SDK for third-party markets"] },
 ];
