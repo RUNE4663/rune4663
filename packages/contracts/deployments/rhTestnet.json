@@ -30,7 +30,7 @@
     },
     "batch": {
       "proxy": "0xe1Ee0fC5349068dD9Fc54c607aAB5A50Baa4E927",
-      "implementation": "0xFD8fE6d4c303Fb1282AdfF7A4156720890A4f132"
+      "implementation": "0xdDE4Df2cA8A29361dB8550E9fc23d3aC547AadCf"
     },
     "vault": {
       "proxy": "0xAaeEFFE2118Fd0AaF2d4609E5Ab78d1E45815f9D",
@@ -46,7 +46,19 @@
     },
     "editions": {
       "proxy": "0x493eDB15EDEe7BEc2c4D3F8fF50f6ad2D2aFBA3D",
-      "implementation": "0x2892164fA192425B0D274A73c79701FD02C7fdb7"
+      "implementation": "0xB91595FcE03e33B5aAFF6d4340EB9855238fCBeE"
+    },
+    "timelock": {
+      "address": "0x1155Fa44063d040582eF5779bcD08563F2198D6E",
+      "minDelay": 86400
     }
+  },
+  "v3": {
+    "releasedAt": "2026-12-16T12:49:48.960Z",
+    "blocks": [
+      165742885,
+      165743393
+    ],
+    "costWei": "76045567604556"
   }
 }

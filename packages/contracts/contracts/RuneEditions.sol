@@ -3,15 +3,17 @@ pragma solidity 0.8.28;
 
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
+import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
 import {ERC721Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC721/ERC721Upgradeable.sol";
 import {ReentrancyGuardTransient} from "@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol";
 import {RuneMirrorToken} from "./RuneMirrorToken.sol";
 import {RuneOriginRegistry} from "./RuneOriginRegistry.sol";
 
 /// @title RuneEditions — burn-to-mint editions with Bitcoin-block randomness and a 0%-fee listing book
-contract RuneEditions is UUPSUpgradeable, AccessControlUpgradeable, ERC721Upgradeable, ReentrancyGuardTransient {
+contract RuneEditions is UUPSUpgradeable, AccessControlUpgradeable, ERC721Upgradeable, PausableUpgradeable, ReentrancyGuardTransient {
     bytes32 public constant OPERATOR_ROLE = keccak256("OPERATOR_ROLE");
     bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
+    bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
 
     struct Collection {
         uint128 burnPerMint;
@@ -55,9 +57,11 @@ contract RuneEditions is UUPSUpgradeable, AccessControlUpgradeable, ERC721Upgrad
     function initialize(address admin, address operator, RuneOriginRegistry registry_, string calldata baseURI) external initializer {
         if (admin == address(0) || operator == address(0) || address(registry_) == address(0)) revert InvalidInput();
         __AccessControl_init();
+        __Pausable_init();
         __ERC721_init("RUNE4663 Artifact Editions", "R4663ED");
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(UPGRADER_ROLE, admin);
+        _grantRole(PAUSER_ROLE, admin);
         _grantRole(OPERATOR_ROLE, operator);
         registry = registry_;
         _base = baseURI;
@@ -76,7 +80,7 @@ contract RuneEditions is UUPSUpgradeable, AccessControlUpgradeable, ERC721Upgrad
     }
 
     /// Burns mirror tokens (needs allowance); traits resolve from the next Bitcoin block hash posted after mint.
-    function mint(uint256 artifactId) external nonReentrant returns (uint256 tokenId) {
+    function mint(uint256 artifactId) external whenNotPaused nonReentrant returns (uint256 tokenId) {
         Collection storage c = collections[artifactId];
         if (!c.active) revert InvalidInput();
         if (c.minted >= c.maxEditions) revert SoldOut();
@@ -103,7 +107,7 @@ contract RuneEditions is UUPSUpgradeable, AccessControlUpgradeable, ERC721Upgrad
         return h == bytes32(0) ? bytes32(0) : keccak256(abi.encode(h, tokenId));
     }
 
-    function list(uint256 tokenId, uint256 price) external {
+    function list(uint256 tokenId, uint256 price) external whenNotPaused {
         if (ownerOf(tokenId) != msg.sender || price == 0) revert InvalidInput();
         listingPrice[tokenId] = price;
         emit Listed(tokenId, msg.sender, price);
@@ -115,7 +119,7 @@ contract RuneEditions is UUPSUpgradeable, AccessControlUpgradeable, ERC721Upgrad
         emit Unlisted(tokenId);
     }
 
-    function buy(uint256 tokenId) external payable nonReentrant {
+    function buy(uint256 tokenId) external payable whenNotPaused nonReentrant {
         uint256 price = listingPrice[tokenId];
         if (price == 0) revert NotListed();
         if (msg.value != price) revert InvalidInput();
@@ -126,6 +130,10 @@ contract RuneEditions is UUPSUpgradeable, AccessControlUpgradeable, ERC721Upgrad
         (bool ok, ) = seller.call{value: price}("");
         require(ok);
     }
+
+    /// Pause stops mints, listings and sales; unlisting and plain transfers stay open.
+    function pause() external onlyRole(PAUSER_ROLE) { _pause(); }
+    function unpause() external onlyRole(PAUSER_ROLE) { _unpause(); }
 
     function setBaseURI(string calldata baseURI) external onlyRole(DEFAULT_ADMIN_ROLE) {
         _base = baseURI;
