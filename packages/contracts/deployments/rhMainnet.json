@@ -1,0 +1,52 @@
+{
+  "network": "rhMainnet",
+  "chainId": 4663,
+  "deployedAt": "2026-12-16T01:04:18.179Z",
+  "startBlock": 139106149,
+  "endBlock": 139109162,
+  "nonceRange": [
+    14,
+    31
+  ],
+  "costWei": "177228307098000",
+  "contracts": {
+    "registry": {
+      "proxy": "0xF5Ad7b4f94b3e7585618C42c66bd4049229964a4",
+      "implementation": "0xe465036Fe75d32a02F26A2448Ecfe41B09453dbC"
+    },
+    "tokenImpl": {
+      "address": "0x49962B7E0D45F45d86C9Cf85df3590f53Cbfa6EB"
+    },
+    "launchpad": {
+      "proxy": "0x2892164fA192425B0D274A73c79701FD02C7fdb7",
+      "implementation": "0x84978a2bc797a8c5159CaEB04c412109a85d4793"
+    },
+    "verifier": {
+      "address": "0x493eDB15EDEe7BEc2c4D3F8fF50f6ad2D2aFBA3D"
+    },
+    "pass": {
+      "proxy": "0xeF345c7F0051BEb6ef14D56ebBD5B8aeAD1c77E3",
+      "implementation": "0xdee24A6b485946732243f2C406336654448B0f40"
+    },
+    "batch": {
+      "proxy": "0xcd879A07A968C3E7dc2659c52b930C6a3F51b723",
+      "implementation": "0xFD8fE6d4c303Fb1282AdfF7A4156720890A4f132"
+    },
+    "vault": {
+      "proxy": "0xd02f8B21085F65C07179F9c3F0B022d10D0F5a02",
+      "implementation": "0xD66C3DA4fA97082513c0F976112d6bb327fD6eD6"
+    },
+    "rewards": {
+      "proxy": "0xE741Ae0f84a878C107876B2988e01d4c22A20EE7",
+      "implementation": "0x78f60666BA38f8E72270b487C697F66569C36AAa"
+    },
+    "pqVault": {
+      "proxy": "0xb41C21E51295EE4D48DF88B3CD662d1D8902eF4A",
+      "implementation": "0x951494DC0a71A15dEf3b0dE2A94557b63c727c44"
+    },
+    "editions": {
+      "proxy": "0x0dfA89E02b39403AE6C24B98d0a50c5126D51d5D",
+      "implementation": "0x8f97f81098A0fF9066805C4cA0De50CC0CFAAbC5"
+    }
+  }
+}
