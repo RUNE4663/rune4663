@@ -3,17 +3,18 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useState } from "react";
 import { ArtBackdrop, useCanAnimate } from "@/components/fx/art-backdrop";
 import { useDarkMode } from "@/components/providers";
+import { network } from "@/config/networks";
 
 const RuneStone3D = dynamic(() => import("./rune-stone-3d"), { ssr: false });
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** The logo as a scene: a live 3D R stone beside the carved UNE4663, over the living artwork. */
-export function Hero({ children }: { children?: React.ReactNode }) {
+export function Hero({ children, ca }: { children?: React.ReactNode; ca?: string | null }) {
   const can3d = useCanAnimate(300);
   const dark = useDarkMode();
   const [ready, setReady] = useState(false);
@@ -60,12 +61,13 @@ export function Hero({ children }: { children?: React.ReactNode }) {
         </p>
 
         <div className="flex flex-wrap items-end justify-between gap-6 pb-8">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15, ease: EASE }}>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15, ease: EASE }} className="min-w-0 max-w-full">
             <p className="font-rune text-[20px] leading-none text-accent-ink" aria-label="RUNE 4663 in runes">
               ᚱᚢᚾᛖ <span className="font-mono text-[16px]">4663</span>
             </p>
             <h1 className="t-lead mt-4 max-w-[15em] text-balance">Bitcoin Runes. Building on Robinhood Chain.</h1>
             <p className="mt-3 text-[16px] text-fg-2">Launch with ETH. 0% platform fees.</p>
+            {ca ? <TokenCa ca={ca} /> : null}
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25, ease: EASE }} className="flex flex-wrap gap-3">
             <Link href="/launch" className="btn btn-primary btn-lg group">
@@ -77,5 +79,25 @@ export function Hero({ children }: { children?: React.ReactNode }) {
         {children}
       </div>
     </section>
+  );
+}
+
+/** $RUNE4663 contract address: tap to copy, explorer link for EVM addresses. */
+function TokenCa({ ca }: { ca: string }) {
+  const [ok, setOk] = useState(false);
+  const copy = () => { navigator.clipboard.writeText(ca); setOk(true); setTimeout(() => setOk(false), 1400); };
+  return (
+    <div className="glass mt-5 inline-flex max-w-full items-center gap-1 rounded-full p-1 pl-4 font-mono text-[13px]">
+      <span className="shrink-0 text-accent-ink">$RUNE4663 CA</span>
+      <button type="button" onClick={copy} aria-label={`Copy contract address ${ca}`} className="lift inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-fg transition-colors duration-150 hover:bg-accent/15">
+        <span className="truncate">{ca}</span>
+        {ok ? <Check size={14} strokeWidth={1.75} className="shrink-0 text-accent-ink" /> : <Copy size={14} strokeWidth={1.5} className="shrink-0" />}
+      </button>
+      {ca.startsWith("0x") ? (
+        <a href={`${network.explorer}/token/${ca}`} target="_blank" rel="noreferrer" aria-label="Open the token on the explorer" className="grid size-8 shrink-0 place-items-center rounded-full text-fg-2 transition-colors duration-150 hover:bg-accent/15 hover:text-fg">
+          <ExternalLink size={14} strokeWidth={1.5} />
+        </a>
+      ) : null}
+    </div>
   );
 }
