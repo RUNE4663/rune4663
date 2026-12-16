@@ -18,17 +18,35 @@ export const CONTRACT_INFO = [
 const sc = z.object({ is_verified: z.boolean().nullable().optional(), name: z.string().nullable().optional() }).passthrough();
 const cache = new Map<string, { at: number; verified: boolean }>();
 
+const sourcifyMatch = z.object({ match: z.string().nullable().optional() }).passthrough();
+
+async function explorerVerified(address: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${network.explorer}/api/v2/smart-contracts/${address}`, { signal: AbortSignal.timeout(6000), cache: "no-store" });
+    return res.ok && Boolean(sc.parse(await res.json()).is_verified);
+  } catch {
+    return false;
+  }
+}
+
+// Mainnet Blockscout's API sits behind a Cloudflare challenge; Sourcify holds the same proofs and Blockscout imports from it.
+async function sourcifyVerified(address: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://sourcify.dev/server/v2/contract/${network.chainId}/${address}`, { signal: AbortSignal.timeout(6000), cache: "no-store" });
+    return res.ok && Boolean(sourcifyMatch.parse(await res.json()).match);
+  } catch {
+    return false;
+  }
+}
+
 async function verified(address: string): Promise<boolean> {
   const hit = cache.get(address);
   if (hit && Date.now() - hit.at < 600_000) return hit.verified;
-  try {
-    const res = await fetch(`${network.explorer}/api/v2/smart-contracts/${address}`, { signal: AbortSignal.timeout(6000), cache: "no-store" });
-    const v = res.ok ? Boolean(sc.parse(await res.json()).is_verified) : false;
-    cache.set(address, { at: Date.now(), verified: v });
-    return v;
-  } catch {
-    return hit?.verified ?? false;
-  }
+  const v = (await explorerVerified(address)) || (await sourcifyVerified(address));
+  // A network blip keeps the last good answer instead of flipping the badge.
+  if (!v && hit?.verified) return true;
+  cache.set(address, { at: Date.now(), verified: v });
+  return v;
 }
 
 export async function contractRegistry() {
