@@ -163,14 +163,16 @@ function DraftForm({ onDrafted }: { onDrafted: (id: number) => void }) {
 }
 
 function EtchStep({ p, onDone }: { p: PassportLite; onDone: () => void }) {
-  const [mode, setMode] = useState<"eth" | "self">("eth");
+  const [picked, setMode] = useState<"eth" | "self">("eth");
+  const [offline, setOffline] = useState(false); // relayer has no Bitcoin float: offer the self-etch path only
+  const mode = offline ? "self" : picked;
   const tab = (m: typeof mode, label: string) => (
     <button type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className={`h-9 rounded-full px-4 text-[13px] transition-colors duration-150 ${mode === m ? "bg-accent text-on-accent" : "text-fg-2 hover:text-fg"}`}>{label}</button>
   );
   return (
     <div className="space-y-5">
-      <div className="inline-flex rounded-full border border-line bg-raised p-1">{tab("eth", "Pay with ETH")}{tab("self", "Etch from my Bitcoin wallet")}</div>
-      {mode === "eth" ? <EthEtch p={p} onDone={onDone} /> : <AnchorStep p={p} onDone={onDone} />}
+      {!offline && <div className="inline-flex rounded-full border border-line bg-raised p-1">{tab("eth", "Pay with ETH")}{tab("self", "Etch from my Bitcoin wallet")}</div>}
+      {mode === "eth" ? <EthEtch p={p} onDone={onDone} onOffline={() => setOffline(true)} /> : <AnchorStep p={p} onDone={onDone} />}
     </div>
   );
 }
@@ -192,7 +194,7 @@ const RELAY_STAGES = [
 ] as const;
 
 /** ETH-funded etch: quote, escrow with requestRelay, then follow the relayer until fulfillRelay anchors the Draft. */
-function EthEtch({ p, onDone }: { p: PassportLite; onDone: () => void }) {
+function EthEtch({ p, onDone, onOffline }: { p: PassportLite; onDone: () => void; onOffline: () => void }) {
   const { state, send } = useTx();
   const escrow = useReadContract({ ...C!.registry, functionName: "relays", args: [BigInt(p.id)], query: { refetchInterval: 8000 } });
   const [, amount, deadline, settled] = (escrow.data as readonly [string, bigint, bigint, boolean] | undefined) ?? [null, 0n, 0n, false];
@@ -204,6 +206,7 @@ function EthEtch({ p, onDone }: { p: PassportLite; onDone: () => void }) {
     queryFn: async () => {
       const r = await fetch("/api/etch/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: p.id }) });
       const j = await r.json();
+      if (r.status === 503 && j.error?.code === "relay_offline") onOffline();
       if (!r.ok) throw new Error(j.error?.message ?? "Quote unavailable");
       return j.data as Quote;
     },

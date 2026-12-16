@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { db } from "@rune4663/db";
-import { nameProblem, quoteEtch, RELAY_BUFFER_BPS, RELAY_DEADLINE_SECONDS } from "@rune4663/core/etch";
+import { etchedOnBitcoin, nameProblem, quoteEtch, relayFloatSats, RELAY_BUFFER_BPS, RELAY_DEADLINE_SECONDS } from "@rune4663/core/etch";
 import { network } from "@/config/networks";
 import { bitcoin, tipHeight } from "@/server/bitcoin";
 import { allow, clientIp } from "@/server/ratelimit";
+import { env } from "@/server/env";
 import { fail, ok } from "@/server/http";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,10 @@ export async function POST(req: Request) {
   try {
     const problem = nameProblem(a.runeName, await tipHeight(), network.bitcoinNetwork);
     if (problem) return fail(422, "name_unavailable", problem);
+    if (await etchedOnBitcoin(a.runeName, network.bitcoinNetwork)) return fail(422, "name_unavailable", `${a.runeName} is already etched on Bitcoin. Pick another name for a new Draft.`);
     const q = await quoteEtch({ name: a.runeName, symbol: a.symbol, divisibility: a.divisibility, premine: BigInt(a.supply.toFixed(0)) * 10n ** BigInt(a.divisibility) });
+    const relay = env().BTC_RELAY_ADDRESS;
+    if (!relay || (await relayFloatSats(relay)) < q.sats * 2n) return fail(503, "relay_offline", "The relayer is topping up its Bitcoin float");
     return ok({
       sats: q.sats.toString(),
       feeRate: Number(q.feeRate),

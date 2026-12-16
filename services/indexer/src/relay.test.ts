@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as bitcoin from "bitcoinjs-lib";
 import { isRunestone, tryDecodeRunestone } from "@magiceden-oss/runestone-lib";
-import { etchCostSats, minimumNameLength, nameProblem, POSTAGE, runestoneFor, satsToWei } from "@rune4663/core/etch";
+import { etchCostSats, etchedOnBitcoin, minimumNameLength, nameProblem, POSTAGE, runestoneFor, satsToWei } from "@rune4663/core/etch";
 import { buildCommit, buildReveal, newWif, relayWallet } from "@rune4663/core/etch-tx";
 import { MIN_RUNWAY_SECONDS, nextStep } from "./relay.ts";
 
@@ -54,5 +54,21 @@ describe("etch rules and pricing", () => {
     const w = relayWallet(newWif("signet"), "signet");
     const e = { name: "RELAYCHECKSTONE", symbol: "ᚱ", divisibility: 0, premine: 1n };
     expect(() => buildCommit(w, e, [{ txid: "cd".repeat(32), vout: 1, value: 546, status: { confirmed: true } }], 2n)).toThrow(/spendable/);
+  });
+});
+
+describe("bitcoin-wide name check", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const reply = (status: number, body: unknown) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })));
+  it("flags a mainnet name the index knows and passes an unknown one", async () => {
+    reply(200, { code: 0, data: { rune: "UNCOMMONGOODS" } });
+    expect(await etchedOnBitcoin("UNCOMMONGOODS", "mainnet")).toBe(true);
+    reply(200, { code: 0, data: null });
+    expect(await etchedOnBitcoin("ZZQXJWVKPLMRT", "mainnet")).toBe(false);
+  });
+  it("refuses to answer when the index fails, and skips Signet", async () => {
+    reply(429, { code: -1 });
+    await expect(etchedOnBitcoin("ANYNAMEHERE", "mainnet")).rejects.toThrow(/rune index/);
+    expect(await etchedOnBitcoin("ANYNAMEHERE", "signet")).toBe(false);
   });
 });

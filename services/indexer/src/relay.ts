@@ -4,7 +4,7 @@
 import type { PublicClient } from "viem";
 import { db } from "@rune4663/db";
 import { esplora, tipHeight } from "@rune4663/core/bitcoin";
-import { COMMIT_CONFIRMATIONS, nameProblem, quoteEtch, type Etching } from "@rune4663/core/etch";
+import { COMMIT_CONFIRMATIONS, etchedOnBitcoin, nameProblem, quoteEtch, type Etching } from "@rune4663/core/etch";
 import { buildCommit, buildReveal, relayWallet, type BtcNetwork, type Utxo } from "@rune4663/core/etch-tx";
 import { runeOriginRegistryAbi } from "@rune4663/contracts/abi";
 
@@ -87,6 +87,10 @@ export function relayWorker(o: { pub: PublicClient; send: Send; wif: string; net
           const taken = await db().artifact.findFirst({ where: { runeName: e.name, id: { not: a.id }, state: { not: "Draft" } }, select: { id: true } });
           if (problem || taken) {
             await save({ status: "failed", detail: problem ?? `${e.name} is already etched through RUNE4663 (#${taken!.id}). Reclaim the ETH after the deadline.` });
+            continue;
+          }
+          if (await etchedOnBitcoin(e.name, o.network)) {
+            await save({ status: "failed", detail: `${e.name} is already etched on Bitcoin. Reclaim the ETH after the deadline.` });
             continue;
           }
           const q = await quoteEtch(e);

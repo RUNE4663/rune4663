@@ -7,6 +7,7 @@ const schema = z.object({
   OPERATOR_PRIVATE_KEY: z.string().regex(/^0x[0-9a-fA-F]{64}$/, "OPERATOR_PRIVATE_KEY must be a 32-byte hex key"),
   PASS_HMAC_SECRET: z.string().min(32),
   BITCOIN_API_URL: z.string().url(),
+  BTC_RELAY_ADDRESS: z.string().regex(/^(bc|tb)1p[0-9a-z]{58}$/).optional(), // public taproot address of the indexer relayer
 });
 
 export type ServerEnv = z.infer<typeof schema>;

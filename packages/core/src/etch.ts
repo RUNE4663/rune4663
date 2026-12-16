@@ -88,3 +88,22 @@ export function nameProblem(name: string, height: number, network: "mainnet" | "
   if (name.length < min) return `Names under ${min} letters are still locked on Bitcoin at block ${height.toLocaleString("en-US")}`;
   return null;
 }
+
+/**
+ * Whether the name is already etched on Bitcoin by anyone, so a relayed etch would not create the Rune.
+ * Throws when the lookup fails: callers must not etch or quote on an unknown answer.
+ * shortcut: keyless UniSat open-api and no Signet index (Signet is checked against the RUNE4663 registry only); move to a keyed indexer or our own ord when traffic grows.
+ */
+export async function etchedOnBitcoin(name: string, network: "mainnet" | "signet"): Promise<boolean> {
+  if (network !== "mainnet") return false;
+  const res = await fetch(`https://open-api.unisat.io/v1/indexer/runes/${name}/info`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+  const j = (await res.json().catch(() => null)) as { code?: number; data?: { rune?: string } | null } | null;
+  if (!res.ok || j?.code !== 0) throw new Error(`rune index ${res.status}`);
+  return j.data?.rune === name;
+}
+
+/** Sats the relay wallet can spend on a commit: the same >10k filter the commit builder uses, so Rune outputs never count. */
+export async function relayFloatSats(address: string): Promise<bigint> {
+  const utxos = await esplora<{ value: number }[]>(`/address/${address}/utxo`);
+  return utxos.filter((u) => u.value > 10_000).reduce((s, u) => s + BigInt(u.value), 0n);
+}
